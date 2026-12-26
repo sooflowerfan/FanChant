@@ -5,12 +5,12 @@
 <title>큰 글씨 응원법</title>
 <meta name="claude:search" content="케이팝 다섯 곡의 팬 구호를 큰 글씨로 보여주는 응원법 페이지. 노래 시작을 누르면 위의 가사창과 아래의 응원창에서 이전, 현재, 다음 줄이 유튜브 가사처럼 위로 흐르고, 구호가 들릴 때 버튼을 누르면 시간이 다시 맞춰진다. 하늘색 강조의 어두운 공연장용 화면. 응원법 프롬프터, fanchant guide, teleprompter.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* 공연장에서 보는 화면이라 테마와 관계없이 항상 어둡게 */
 :root{color-scheme:dark;--c:#B7E0FE;--bg:#0b0a10;--ink:#fff;--dim:#b9b5c6;--line:#322f3e;--ctl:calc(64px + env(safe-area-inset-bottom,0px))}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;padding-bottom:var(--ctl);background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",sans-serif;overflow-x:clip}
+body{margin:0;padding-bottom:var(--ctl);background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",sans-serif;overflow-x:hidden;overflow-x:clip}
 button,a{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:10px;background:#24212e;padding:0 14px;cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -23,14 +23,14 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 /* 다음에 외칠 구호. 3초 전부터 밝아지며 3 2 1을 센다 */
 #cue{flex:none;display:flex;align-items:center;gap:14px;height:76px;padding:0 16px;border-top:1px solid var(--line);color:var(--dim);font-weight:700}
 #num{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#24212e;font-variant-numeric:tabular-nums}
-#ready{flex:1;font-size:clamp(20px,5.6vw,34px);line-height:1.2;max-height:2.4em;overflow:hidden;word-break:keep-all}
+#ready{flex:1;font-size:21px;font-size:clamp(20px,5.6vw,34px);line-height:1.2;max-height:2.4em;overflow:hidden;word-break:keep-all}
 #ready small{display:block;font-size:.75em}
 #ready.dense{font-size:19px;max-height:none}
 /* 화면 가운데에 크게 겹치는 3 2 1. 뒤의 가사와 구호가 비쳐 보인다 */
-#count{--n:min(56vw,30vh);position:absolute;inset:0;z-index:1;pointer-events:none;color:var(--c);font-weight:700;text-align:center}
+#count{--n:min(56vw,30vh);position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;pointer-events:none;color:var(--c);font-weight:700;text-align:center}
 #count span{position:absolute;left:0;right:0;top:calc(50% - var(--n)/2);font-size:var(--n);line-height:1;opacity:.42;font-variant-numeric:tabular-nums;animation:pop .25s ease-out}
 /* 숫자 바로 밑에 준비할 구호. 지금 부르는 줄은 가리지 않는다 */
-#count div{position:absolute;left:50%;top:calc(50% + var(--n)/2 - 4px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:6px 16px;border-radius:12px;background:var(--c);color:#0b0a10;font-size:clamp(24px,7.4vw,44px);line-height:1.2;word-break:keep-all}
+#count div{position:absolute;left:50%;top:calc(50% + var(--n)/2 - 4px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:6px 16px;border-radius:12px;background:var(--c);color:#0b0a10;font-size:28px;font-size:clamp(24px,7.4vw,44px);line-height:1.2;word-break:keep-all}
 #count div.long{font-size:20px}
 #count small{display:block;font-size:.6em}
 @keyframes pop{from{transform:scale(1.35);opacity:0}}
@@ -40,10 +40,10 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 .view{flex:1;overflow:hidden;position:relative}
 .view::before,.view::after{content:'';position:absolute;left:0;right:0;height:14%;z-index:1;pointer-events:none}
 .view::before{top:0;background:linear-gradient(#17151f,rgba(23,21,31,0))}.view::after{bottom:0;background:linear-gradient(rgba(23,21,31,0),#17151f)}
-.roll{position:absolute;inset:0 0 auto;transition:transform .35s ease-out}
-.roll button{display:block;width:100%;min-height:0;background:none;border-radius:0;padding:10px 16px;text-align:left;font-weight:700;font-size:clamp(19px,5.4vw,32px);line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;opacity:.4}
+.roll{position:absolute;top:0;left:0;right:0;transition:transform .35s ease-out}
+.roll button{display:block;width:100%;min-height:0;background:none;border-radius:0;padding:10px 16px;text-align:left;font-weight:700;font-size:20px;font-size:clamp(19px,5.4vw,32px);line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;opacity:.4}
 .roll button.near{opacity:.7}
-.roll button.at{opacity:1;font-size:clamp(28px,8vw,58px);background:#241f30}
+.roll button.at{opacity:1;font-size:30px;font-size:clamp(28px,8vw,58px);background:#241f30}
 /* 구호는 겹치는 가사 단어 바로 밑에 붙는다. 줄이 넘어가도 단어와 함께 움직인다 */
 .u{display:inline-block;vertical-align:top}
 .u>.w{display:block;width:max-content}
@@ -75,9 +75,12 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 .roll .ly.live{color:#fff}
 .read{display:block;font-size:.55em;line-height:1.4;font-weight:700;color:#c4b5ff}
 #stage{position:sticky;top:0;z-index:2}
-#stage.big{position:fixed;inset:0 0 var(--ctl);height:auto;z-index:9}
-#stage.big .roll button{font-size:clamp(22px,6vmin,48px)}#stage.big .roll .at{font-size:clamp(32px,10vmin,96px)}
+#stage.big{position:fixed;top:0;left:0;right:0;bottom:var(--ctl);height:auto;z-index:9}
+#stage.big .roll button{font-size:22px;font-size:clamp(22px,6vmin,48px)}#stage.big .roll .at{font-size:38px;font-size:clamp(32px,10vmin,96px)}
 [hidden]{display:none!important}
+/* 틈(gap)을 모르는 iOS 14.4 이하. aspect-ratio도 그 뒤에 들어와 구분에 쓴다 */
+@supports not (aspect-ratio:1){nav button{margin:0 8px 8px 0}#num{margin-right:14px}.flow .c{margin-right:.3em}#ctl button+button{margin-left:6px}li time{margin-right:14px}}
+#oops{position:fixed;left:12px;right:12px;top:30%;z-index:99;padding:14px;border-radius:10px;background:#fff;color:#0b0a10;font-size:15px;word-break:break-all}
 @media(max-height:480px){#count{--n:36vh}#count div{font-size:26px;padding:3px 14px}#cue{height:52px}#num{width:42px;height:42px;font-size:15px}#cue.soon #num{font-size:30px}#ready{font-size:22px}:root{--ctl:calc(52px + env(safe-area-inset-bottom,0px))}header{padding:5px 16px}nav button{min-height:36px}#stage{height:calc(100vh - var(--ctl) - var(--head,46px));height:calc(100dvh - var(--ctl) - var(--head,46px));min-height:0}#info{padding:2px 16px}.roll button,#stage.big .roll button{font-size:18px;padding:4px 16px}.roll button.at,#stage.big .roll .at{font-size:30px}}
 #bar{height:6px;background:#24212e}#bar i{display:block;height:100%;width:0;background:var(--c)}
 /* 조작 버튼은 스크롤해도, 크게 보기에서도 늘 화면 맨 아래에 있다 */
@@ -86,7 +89,7 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 @media(max-height:480px){#ctl{padding-top:4px}}
 @media(max-width:350px){#ctl{gap:4px;padding-left:6px;padding-right:6px}#ctl button{font-size:12px}}
 #ctl #play{background:#fff;color:#0b0a10;font-weight:700;flex:1.7 1 0;font-size:16px;max-width:280px}
-main{padding:4px 16px 48px;max-width:900px;margin:auto}
+main{overflow-x:hidden;padding:4px 16px 48px;max-width:900px;margin:auto}
 p{color:var(--dim);max-width:62ch}
 ol{list-style:none;margin:0;padding:0}
 li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
@@ -112,9 +115,19 @@ li a{padding:11px 8px;font-size:15px;color:var(--dim)}
 <main>
 <ol id="list"></ol>
 </main>
+<script>
+// 가사가 나오지 않으면 이유를 화면에 보여준다. 구형 브라우저도 읽을 수 있게 옛 문법만 쓴다
+(function(){var msg='';
+function show(){if(document.getElementById('oops'))return;var d=document.createElement('div');d.id='oops';d.textContent='가사를 표시하지 못했어요. 이 화면을 캡처해 보내 주세요. '+(msg||'가사 없음')+' / '+navigator.userAgent;document.body.appendChild(d)}
+function empty(){var r=document.getElementById('roll');return !r||!r.children.length||!r.offsetHeight}
+window.onerror=function(m,f,l,c){if(!msg)msg=m+' ('+l+':'+c+')'};
+window.addEventListener('unhandledrejection',function(e){if(!msg)msg=String(e.reason)});
+setTimeout(function(){if(empty())show()},5000)})();
+</script>
 <script src="timelines-embed.js"></script>
 <script>
 // iOS 15.3 이하 사파리에는 없는 기능을 채운다
+if(!Array.prototype.flatMap)Object.defineProperty(Array.prototype,'flatMap',{value:function(f){return [].concat(...this.map(f))},configurable:true,writable:true});
 for(const [n,f] of [['findLastIndex',function(t){for(let i=this.length-1;i>=0;i--)if(t(this[i],i,this))return i;return -1}],['findLast',function(t){for(let i=this.length-1;i>=0;i--)if(t(this[i],i,this))return this[i]}]])if(!Array.prototype[n])Object.defineProperty(Array.prototype,n,{value:f,configurable:true,writable:true});
 {
 // 멤버와 같이 부르는 부분. 내장 목록에는 가사 대신 무엇을 하는지만 적는다
@@ -139,7 +152,7 @@ const t=()=>run?pos+(performance.now()-from)/1000:pos;
 const set=v=>{pos=Math.max(0,v);from=performance.now();shown=null;draw()};
 const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const mmFull=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
-const defaultTl=id=>window.SOO_TIMELINES?.[id]||'';
+const defaultTl=id=>(window.SOO_TIMELINES||{})[id]||'';
 const tlFile={
   fromis9:'lyrics/fromis9-하얀-그리움-타임라인.txt',
   aespa:'lyrics/aespa-kiss-n-tell-타임라인.txt',
@@ -194,13 +207,13 @@ function phrases(text,max=9){
 const cut=(w,ns)=>{let k=0;return ns.map(n=>w.slice(k,k+=n).join(' '))};
 // 가사 한 줄을 구절별 항목으로 바꾼다. 시각은 글자 수에 비례해 나누고, 한글 발음도 같은 자리에서 나눈다
 // 가사 줄 안의 일부를 함께 외치는 줄인지. 이런 줄은 그 가사가 끝나는 시각으로 보지 않는다
-const inside=(o,m)=>o.kind==='sing'&&m.kind==='lyric'&&!cur.after?.includes(bare(splitRead(o.w).body))&&bare(splitRead(m.w).body).includes(bare(splitRead(o.w).body));
+const inside=(o,m)=>o.kind==='sing'&&m.kind==='lyric'&&!(cur.after||[]).includes(bare(splitRead(o.w).body))&&bare(splitRead(m.w).body).includes(bare(splitRead(o.w).body));
 function expand(m,i,all){
   if(m.kind==='fan'||isSing(m.w))return [m];
   const cutUp=m.w.includes(' / ');
   const p=splitRead(m.w),w=(p.body||m.w).split(/\s+/).filter(Boolean),ns=phrases(w.join(' '));
   const parts=cut(w,ns),ws=parts.map(x=>Math.max(1,wide(x))),sum=ws.reduce((a,b)=>a+b,0);
-  const next=all.slice(i+1).find(o=>o.kind!=='fan'&&o.t>m.t&&!inside(o,m)),len=Math.min((next?.t??m.t+6)-m.t,Math.max(2.5,Math.min(8,sum*.45)));
+  const next=all.slice(i+1).find(o=>o.kind!=='fan'&&o.t>m.t&&!inside(o,m)),len=Math.min((next?next.t:m.t+6)-m.t,Math.max(2.5,Math.min(8,sum*.45)));
   if(ns.length<2||cutUp)return [{...m,dur:len}];
   let rs=parts.map(()=>'');
   if(p.read){const r=p.read.split(/\s+/);
@@ -227,20 +240,20 @@ function group(){
     if(rest){rest.fans.push({m,at:0});continue}
     // pair에 적은 챈트는 바로 뒤 챈트와 한 덩어리로 묶어, 주고받는 동안 화면이 넘어가지 않게 한다
     const tail=groups[groups.length-1];
-    if(cur.pair?.includes(m.w.trim())){groups.push({t:m.t,ly:null,pair:true,fans:[{m,at:0}]});continue}
-    if(tail?.pair&&tail.fans.length<2&&m.t-tail.t<2.5){tail.fans.push({m,at:0});continue}
+    if((cur.pair||[]).includes(m.w.trim())){groups.push({t:m.t,ly:null,pair:true,fans:[{m,at:0}]});continue}
+    if(tail&&tail.pair&&tail.fans.length<2&&m.t-tail.t<2.5){tail.fans.push({m,at:0});continue}
     const n=ls.findIndex(l=>l.t>m.t),next=ls[n],prev=n<0?ls[ls.length-1]:ls[n-1],last=groups[groups.length-1];
     const body=splitRead(m.w).body,fit=prev&&last===G.get(prev);
     // 다음 구절 직전에 시작해 연달아 이어지는 구호(이름 부르기)는 다음 구절에 묶고, 나머지는 앞 구절에 대답하는 구호로 본다
     const lead=next&&next.t-m.t<=.8&&items.filter(o=>o.kind==='fan'&&o.t>m.t&&o.t-m.t<2).length>1;
     if(fit){
-      const text=splitRead(prev.w).body,len=Math.min((next?.t??1e9)-prev.t,m.kind==='fan'?Math.max(2.5,Math.min(8,bare(text).replace(/[a-z]{3}/g,'x').length*.45)):Math.max(2.2,Math.min(4.5,bare(text).length*.26)));
+      const text=splitRead(prev.w).body,len=Math.min((next?next.t:1e9)-prev.t,m.kind==='fan'?Math.max(2.5,Math.min(8,bare(text).replace(/[a-z]{3}/g,'x').length*.45)):Math.max(2.2,Math.min(4.5,bare(text).length*.26)));
       const hit=bare(body).length&&bare(text).lastIndexOf(bare(body)),before=last.fans[last.fans.length-1];
       const same=hit>=0&&bare(body).length>0&&m.t-prev.t<8;
       if(same||(m.t<prev.t+len&&!lead)||(m.kind==='fan'&&!lead&&next&&next.t-m.t<=.8&&m.t-prev.t<6)||(before&&m.kind==='fan'&&m.t-before.m.t<1.3)){
         m.d=Math.min(m.d,2.5);
         // 가사에 없는 말(이름, 인사, 추임새)은 구절 첫머리만 아니면 구절에 이어서 외치는 구호로 본다
-        const answer=/\?$/.test(text)||hit<0&&m.t-prev.t>=.3*Math.min((next?.t??1e9)-prev.t,wide(text)*.45);
+        const answer=/\?$/.test(text)||hit<0&&m.t-prev.t>=.3*Math.min((next?next.t:1e9)-prev.t,wide(text)*.45);
         last.fans.push({m,late:m.kind==='sing'&&same?-9:answer?9:m.t-prev.t-wide(text)*rate+.1,at:same?hit:Math.min(.999,(m.t-prev.t)/len)*bare(text).length});continue}
     }
     if(lead||(!fit&&next&&next.t-m.t<=.8)){const g=G.get(next);g.fans.push({m,at:0});g.t=Math.min(g.t,m.t);m.d=Math.min(m.d,2.5);continue}
@@ -250,7 +263,7 @@ function group(){
   const by={};
   for(const g of groups)for(const f of g.fans)if(f.late!=null){const k=bare(splitRead(f.m.w).body);(by[k]=by[k]||[]).push(f)}
   // 곡의 after에 적은 구호는 추정과 관계없이 이어서 외치는 구호로 둔다
-  for(const [k,fs] of Object.entries(by)){const d=fs.map(f=>f.late).sort((a,b)=>a-b);if(cur.after?.includes(k)||d[d.length>>1]>=0)for(const f of fs){f.aft=true;f.at=1e9}}
+  for(const [k,fs] of Object.entries(by)){const d=fs.map(f=>f.late).sort((a,b)=>a-b);if((cur.after||[]).includes(k)||d[d.length>>1]>=0)for(const f of fs){f.aft=true;f.at=1e9}}
 }
 // 영상의 자막과 소리에서 잰 챈트 박자. [챈트 시작부터 몇 초 뒤, 소리 길이]를 단어 또는 글자 순서로 적는다
 const each=(n,d,l=d)=>[...Array(n)].map((_,i)=>[+(i*d).toFixed(2),l]);
@@ -316,7 +329,7 @@ function build(){
   items.sort((a,b)=>a.t-b.t);
   items.forEach((m,i)=>{
     const next=items.slice(i+1).find(o=>(o.kind==='lyric')===(m.kind==='lyric'));
-    const gap=(next?.t??m.t+6)-m.t;
+    const gap=(next?next.t:m.t+6)-m.t;
     const min=m.kind==='fan'?0.7:m.kind==='sing'?1.4:2;
     m.d=Math.max(min,Math.min(m.kind==='lyric'?5:8,gap));
   });
@@ -338,7 +351,7 @@ function build(){
     // 잰 박자가 없는 챈트는 외치는 길이를 글자 수대로 나눠 채운다
     const L=[...splitRead(m.w).body].filter(x=>/[\p{L}\p{N}]/u.test(x)),sum=L.reduce((a,c)=>a+beat(c),0)||1;let at0=0;
     m.hits=L.map(c=>{const l=beat(c)/sum*say,h=[at0,l];at0+=l;return h});
-    m.d=Math.min(say+.1,Math.max(.4,(next?.t??1e9)-m.t));if(m.len)m.len=Math.min(m.len,say)});
+    m.d=Math.min(say+.1,Math.max(.4,(next?next.t:1e9)-m.t));if(m.len)m.len=Math.min(m.len,say)});
   group();sungAt=-1;
   for(const g of groups)g.end=Math.max(-1,...g.fans.map(f=>f.m.t+(f.m.hold||(/^함성/.test(f.m.w)?1:f.m.d))));
   // 붙잡아 둔 뒤 다음 가사가 0.4초도 안 보이고 지나가면 그 줄은 건너뛴다
@@ -349,7 +362,7 @@ function build(){
 }
 const total=()=>{const l=items[items.length-1];return l.t+l.d};
 async function go(on){pos=t();from=performance.now();run=on;$('play').textContent=on?'멈춤':pos>cur.start+.01?'계속':'노래 시작';
-  try{if(on)lock=await navigator.wakeLock.request('screen');else lock?.release()}catch{}}
+  try{if(on)lock=await navigator.wakeLock.request('screen');else if(lock)lock.release()}catch(e){}}
 // 구호가 화면 밖으로 나가면 왼쪽으로 당기고, 앞 구호와 겹치면 오른쪽이나 아랫줄로 옮긴다
 function fit(root){for(const b of root.children){const cs=b.querySelectorAll('.u .c');if(!cs.length)continue;
   const box=b.querySelector('.ly').getBoundingClientRect(),L=box.left,R=(b.querySelector('.txt')||b).getBoundingClientRect().right-(b.querySelector('.txt')?0:16),done=[];
@@ -387,8 +400,8 @@ function cue(x,n){
 let sungAt=-1;
 function sing(x){
   const R=$('roll').children;
-  if(sungAt!==at){R[sungAt]?.querySelectorAll('i').forEach(e=>e.style.removeProperty('--f'));sungAt=at}
-  R[at]?.querySelectorAll('i').forEach(e=>{const m=items[e.closest('[data-k]').dataset.k],hit=e.dataset.s!=null;
+  if(sungAt!==at){if(R[sungAt])R[sungAt].querySelectorAll('i').forEach(e=>e.style.removeProperty('--f'));sungAt=at}
+  if(R[at])R[at].querySelectorAll('i').forEach(e=>{const m=items[e.closest('[data-k]').dataset.k],hit=e.dataset.s!=null;
     if(hit){const v=Math.max(0,Math.min(100,(x-m.t-e.dataset.s)/e.dataset.l*100)).toFixed(1)+'%';if(e.style.getPropertyValue('--f')!==v)e.style.setProperty('--f',v);return}
     const a=+e.dataset.p,b=+e.dataset.e,q=(x-m.t)/m.len;
     const f=q>=b&&q>=a&&q>0?100:q<=a?0:(q-a)/(b-a)*100,v=f.toFixed(1)+'%';
@@ -399,7 +412,7 @@ function draw(){
   if(!items.length)return;
   const x=t(),on=m=>x>=m.t&&x<m.t+m.d;
   // 챈트로 시작하는 줄은 화면이 움직이는 시간만큼 먼저 가운데로 와서, 외칠 때는 멈춰 있게 한다
-  at=groups.findLastIndex(q=>q.t-(q.fans[0]?.m.t<=q.t+.01?.4:0)<=x);
+  at=groups.findLastIndex(q=>q.t-(q.fans[0]&&q.fans[0].m.t<=q.t+.01?.4:0)<=x);
   // 챈트를 외치는 중이면 다음 가사 시각이 되어도 그 줄에 머문다. 다음 챈트가 시작되면 바로 넘어간다
   for(let k=at-1,now=at;k>=0&&k>=now-3;k--){
     if(groups[k+1].fans.some(f=>f.m.t<=x)||x-groups[k+1].t>1.5)break;
@@ -421,7 +434,7 @@ async function pick(s){
   cur=s;go(false);
   let raw=defaultTl(s.id);
   const url=tlFile[s.id];
-  if(url){try{const r=await fetch(url);if(r.ok)raw=await r.text()}catch{}}
+  if(url){try{const r=await fetch(url);if(r.ok)raw=await r.text()}catch(e){}}
   if(cur!==s)return;
   lines=parse(raw);
   if(!lines.some(l=>l.t!=null&&(l.kind==='lyric'||l.kind==='sing'))){
@@ -432,7 +445,7 @@ async function pick(s){
   build();set(s.start);$('play').textContent='노래 시작';
 }
 $('tabs').innerHTML=songs.map((s,k)=>`<button data-k="${k}">${s.tab}</button>`).join('');
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){const s=songs[b.dataset.k];pick(s);try{location.hash=s.id}catch{}}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){const s=songs[b.dataset.k];pick(s);try{location.hash=s.id}catch(e){}}};
 const jump=e=>{const b=e.target.closest('button');if(b){const c=e.target.closest('.c');set(c?items[c.dataset.k].t:groups[b.dataset.g].t);if(!run)go(true)}};
 $('list').onclick=jump;$('roll').onclick=jump;
 $('play').onclick=()=>{if(!run&&t()>total())set(cur.start);go(!run)};
@@ -446,7 +459,7 @@ addEventListener('hashchange',route);
 // 곡 버튼 줄의 높이만큼 가사창을 줄여, 맨 위에서도 다음 챈트가 아래 버튼에 가리지 않게 한다
 const head=()=>document.documentElement.style.setProperty('--head',document.querySelector('header').offsetHeight+'px');
 addEventListener('resize',()=>{head();fit($('list'));center()});
-document.fonts?.ready.then(()=>{head();fit($('list'));center()});
+if(document.fonts)document.fonts.ready.then(()=>{head();fit($('list'));center()});
 route();head();center();
 setInterval(draw,50);
 flow();
