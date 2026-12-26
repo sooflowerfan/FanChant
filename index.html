@@ -8,19 +8,18 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
 /* 공연장에서 보는 화면이라 테마와 관계없이 항상 어둡게 */
-:root{color-scheme:dark;--c:#B7E0FE;--bg:#0b0a10;--ink:#fff;--dim:#b9b5c6;--line:#322f3e}
+:root{color-scheme:dark;--c:#B7E0FE;--bg:#0b0a10;--ink:#fff;--dim:#b9b5c6;--line:#322f3e;--ctl:calc(64px + env(safe-area-inset-bottom,0px))}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",sans-serif;overflow-x:clip}
+body{margin:0;padding-bottom:var(--ctl);background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",sans-serif;overflow-x:clip}
 button,a{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:10px;background:#24212e;padding:0 14px;cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 header{padding:14px 16px 10px}
 nav{display:flex;flex-wrap:wrap;gap:8px}
 nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
-#stage{background:#17151f;height:64vh;min-height:320px;display:flex;flex-direction:column}
+#stage{background:#17151f;height:min(64vh,calc(100vh - var(--ctl) - var(--head,120px)));min-height:240px;display:flex;flex-direction:column}
 #info{display:flex;align-items:center;gap:12px;padding:8px 16px;font-weight:700;font-size:15px}
 #song{flex:1}#clock{font-variant-numeric:tabular-nums}
-#small{min-height:36px}
 /* 다음에 외칠 구호. 3초 전부터 밝아지며 3 2 1을 센다 */
 #cue{flex:none;display:flex;align-items:center;gap:14px;height:76px;padding:0 16px;border-top:1px solid var(--line);color:var(--dim);font-weight:700}
 #num{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#24212e;font-variant-numeric:tabular-nums}
@@ -71,13 +70,17 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 .roll .ly.live{color:#fff}
 .read{display:block;font-size:.55em;line-height:1.4;font-weight:700;color:#c4b5ff}
 #stage{position:sticky;top:0;z-index:2}
-#stage.big{position:fixed;inset:0;height:auto;z-index:9}
+#stage.big{position:fixed;inset:0 0 var(--ctl);height:auto;z-index:9}
 #stage.big .roll button{font-size:clamp(22px,6vmin,48px)}#stage.big .roll .at{font-size:clamp(32px,10vmin,96px)}
 [hidden]{display:none!important}
-@media(max-height:480px){#count{--n:36vh}#count div{font-size:26px;padding:3px 14px}#cue{height:52px}#num{width:42px;height:42px;font-size:15px}#cue.soon #num{font-size:30px}#ready{font-size:22px}#stage{height:100vh;min-height:0}#info{padding:2px 16px}.roll button,#stage.big .roll button{font-size:18px;padding:4px 16px}.roll button.at,#stage.big .roll .at{font-size:30px}}
+@media(max-height:480px){#count{--n:36vh}#count div{font-size:26px;padding:3px 14px}#cue{height:52px}#num{width:42px;height:42px;font-size:15px}#cue.soon #num{font-size:30px}#ready{font-size:22px}:root{--ctl:calc(52px + env(safe-area-inset-bottom,0px))}header{padding:5px 16px}nav button{min-height:36px}#stage{height:calc(100vh - var(--ctl) - var(--head,46px));min-height:0}#info{padding:2px 16px}.roll button,#stage.big .roll button{font-size:18px;padding:4px 16px}.roll button.at,#stage.big .roll .at{font-size:30px}}
 #bar{height:6px;background:#24212e}#bar i{display:block;height:100%;width:0;background:var(--c)}
-#ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
-#play{background:#fff;color:#0b0a10;font-weight:700;flex:1 1 130px}
+/* 조작 버튼은 스크롤해도, 크게 보기에서도 늘 화면 맨 아래에 있다 */
+#ctl{position:fixed;left:0;right:0;bottom:0;z-index:10;height:var(--ctl);display:flex;justify-content:center;gap:6px;padding:8px 10px env(safe-area-inset-bottom,0px);background:var(--bg);border-top:1px solid var(--line)}
+#ctl button{flex:1 1 0;max-width:170px;height:44px;min-height:0;padding:0 4px;font-size:14px;line-height:1.15;word-break:keep-all}
+@media(max-height:480px){#ctl{padding-top:4px}}
+@media(max-width:350px){#ctl{gap:4px;padding-left:6px;padding-right:6px}#ctl button{font-size:12px}}
+#ctl #play{background:#fff;color:#0b0a10;font-weight:700;flex:1.7 1 0;font-size:16px;max-width:280px}
 main{padding:4px 16px 48px;max-width:900px;margin:auto}
 p{color:var(--dim);max-width:62ch}
 ol{list-style:none;margin:0;padding:0}
@@ -92,7 +95,7 @@ li a{padding:11px 8px;font-size:15px;color:var(--dim)}
 </head>
 <body>
 <header><nav id="tabs" aria-label="곡 선택"></nav></header>
-<section id="stage"><div id="info"><span id="song"></span><span id="clock"></span><button id="small" hidden>작게</button></div><div class="view"><div class="roll" id="roll"></div><div id="count" aria-hidden="true"></div></div><div id="cue"><b id="num"></b><span id="ready"></span></div></section>
+<section id="stage"><div id="info"><span id="song"></span><span id="clock"></span></div><div class="view"><div class="roll" id="roll"></div><div id="count" aria-hidden="true"></div></div><div id="cue"><b id="num"></b><span id="ready"></span></div></section>
 <div id="bar"><i></i></div>
 <div id="ctl">
 <button id="play">노래 시작</button>
@@ -316,6 +319,8 @@ function build(){
   chants.forEach((m,i)=>{
     if(m.hits)return;
     // 함성과 링크의 안내 문구는 다음 줄이 나올 때까지의 시간에 맞춰 채운다
+    // 노래 시작 전부터 떠 있는 챈트는 비워 두었다가 시작과 함께 0.5초 동안 채운다
+    if(m.t<cur.start){const L=[...bare(splitRead(m.w).body)],o=cur.start-m.t;m.hits=L.map((_,k)=>[o+k*.5/L.length,.5/L.length]);m.d=m.hold=o+.5;return}
     if(/^함성/.test(m.w)||isSing(m.w)){const n=items.find(o=>o.t>m.t+.3),e=Math.max(.9,Math.min(m.d,n?n.t-m.t:9,4)),L=[...bare(splitRead(m.w).body)];m.hits=L.map((_,k)=>[k*e/L.length,e/L.length]);return}
     const say=Math.max(.6,Math.min(4.6,[...splitRead(m.w).body].reduce((a,c)=>a+beat(c),0)*.22)),next=chants.slice(i+1).find(o=>o.t>m.t);
     // 잰 박자가 없는 챈트는 외치는 길이를 글자 수대로 나눠 채운다
@@ -323,7 +328,7 @@ function build(){
     m.hits=L.map(c=>{const l=beat(c)/sum*say,h=[at0,l];at0+=l;return h});
     m.d=Math.min(say+.1,Math.max(.4,(next?.t??1e9)-m.t));if(m.len)m.len=Math.min(m.len,say)});
   group();sungAt=-1;
-  for(const g of groups)g.end=Math.max(-1,...g.fans.map(f=>f.m.t+(/^함성/.test(f.m.w)?1:f.m.d)));
+  for(const g of groups)g.end=Math.max(-1,...g.fans.map(f=>f.m.t+(f.m.hold||(/^함성/.test(f.m.w)?1:f.m.d))));
   // 붙잡아 둔 뒤 다음 가사가 0.4초도 안 보이고 지나가면 그 줄은 건너뛴다
   groups.forEach((g,i)=>{const a=groups[i+1],b=groups[i+2];if(a&&b&&!a.fans.length&&g.end>a.t&&b.t-g.end<.4&&b.t>g.end)g.end=b.t});
   $('roll').innerHTML=groups.map((g,i)=>`<button data-g="${i}" class="${g.ly?'':'solo'}">${block(g)}</button>`).join('');
@@ -422,13 +427,15 @@ $('play').onclick=()=>{if(!run&&t()>total())set(cur.start);go(!run)};
 $('back').onclick=()=>set(t()-.5);
 $('fwd').onclick=()=>set(t()+.5);
 $('reset').onclick=()=>{set(cur.start);go(false)};
-const big=on=>{stage.classList.toggle('big',on);$('small').hidden=!on;center()};
-$('full').onclick=()=>big(true);$('small').onclick=()=>big(false);
+const big=on=>{stage.classList.toggle('big',on);$('full').textContent=on?'작게 보기':'크게 보기';center()};
+$('full').onclick=()=>big(!stage.classList.contains('big'));
 const route=()=>{const s=songs.find(s=>'#'+s.id===location.hash)||songs[0];if(s!==cur)pick(s)};
 addEventListener('hashchange',route);
-addEventListener('resize',()=>{fit($('list'));center()});
-document.fonts?.ready.then(()=>{fit($('list'));center()});
-route();
+// 곡 버튼 줄의 높이만큼 가사창을 줄여, 맨 위에서도 다음 챈트가 아래 버튼에 가리지 않게 한다
+const head=()=>document.documentElement.style.setProperty('--head',document.querySelector('header').offsetHeight+'px');
+addEventListener('resize',()=>{head();fit($('list'));center()});
+document.fonts?.ready.then(()=>{head();fit($('list'));center()});
+route();head();center();
 setInterval(draw,50);
 flow();
 }
