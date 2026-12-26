@@ -37,7 +37,9 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 #cue.soon{color:var(--c);background:#1d2a38}
 #cue.soon #num{background:var(--c);color:#0b0a10;font-size:40px;line-height:1}
 #cue.none{visibility:hidden}
-.view{flex:1;overflow:hidden;position:relative;-webkit-mask:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.view{flex:1;overflow:hidden;position:relative}
+.view::before,.view::after{content:'';position:absolute;left:0;right:0;height:14%;z-index:1;pointer-events:none}
+.view::before{top:0;background:linear-gradient(#17151f,rgba(23,21,31,0))}.view::after{bottom:0;background:linear-gradient(rgba(23,21,31,0),#17151f)}
 .roll{position:absolute;inset:0 0 auto;transition:transform .35s ease-out}
 .roll button{display:block;width:100%;min-height:0;background:none;border-radius:0;padding:10px 16px;text-align:left;font-weight:700;font-size:clamp(19px,5.4vw,32px);line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;opacity:.4}
 .roll button.near{opacity:.7}
@@ -53,14 +55,17 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 .flow .c{margin-left:-.14em;white-space:nowrap}
 .aft::before{content:'↳ ';font-weight:400;opacity:.75}
 .roll i{font-style:normal}
-/* 가라오케: 노란색이 왼쪽에서 오른쪽으로 끊김 없이 차오른다. --f는 그 글자가 찬 비율 */
-.at .ly,.at>.read{--on:#ffd84d;--off:#fff}
-.at>.read{--off:#c4b5ff}
-.at .ly i,.at>.read i{color:transparent;background:linear-gradient(90deg,var(--on) var(--f,0%),var(--off) var(--f,0%));-webkit-background-clip:text;background-clip:text}
+/* 가라오케: 같은 글자를 색만 바꿔 위에 겹치고, 왼쪽부터 --f만큼 드러낸다. 글자를 투명하게 두지 않아 어느 브라우저에서나 보인다 */
+.k{white-space:nowrap}
+.roll i{display:inline-block;position:relative;white-space:pre}
+.at i::after{content:attr(data-t);position:absolute;left:0;top:0;bottom:0;width:0;width:var(--f,0%);overflow:hidden;white-space:pre}
+.at .ly,.at .ly i{color:#fff}
+.at .ly i::after,.at>.read i::after{color:#ffd84d;background:#241f30}
 /* 챈트는 하늘색 상자와 글자색이 함께 차오르고, 다 외친 뒤에도 줄이 넘어갈 때까지 채워진 채로 남는다 */
-.at .c i{color:transparent;padding:.04em 0;background:linear-gradient(90deg,#0b0a10 var(--f,0%),var(--c) var(--f,0%)),linear-gradient(90deg,var(--c) var(--f,0%),transparent var(--f,0%));-webkit-background-clip:text,border-box;background-clip:text,border-box}
-.at .c .read i{background-image:linear-gradient(90deg,#3b1f52 var(--f,0%),#c4b5ff var(--f,0%)),linear-gradient(90deg,var(--c) var(--f,0%),transparent var(--f,0%))}
-.c i{white-space:pre-wrap}
+.at .c i{color:var(--c)}
+.at .c i::after{color:#0b0a10;background:var(--c)}
+.at .c .read i{color:#c4b5ff}
+.at .c .read i::after{color:#3b1f52}
 .cut{font-weight:400;opacity:.5;margin:0 .06em}
 .gap{display:block;color:#b9b3cc}.roll .at .gap{color:#fff}
 .gap+.flow .c{white-space:normal}
@@ -73,7 +78,7 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 #stage.big{position:fixed;inset:0 0 var(--ctl);height:auto;z-index:9}
 #stage.big .roll button{font-size:clamp(22px,6vmin,48px)}#stage.big .roll .at{font-size:clamp(32px,10vmin,96px)}
 [hidden]{display:none!important}
-@media(max-height:480px){#count{--n:36vh}#count div{font-size:26px;padding:3px 14px}#cue{height:52px}#num{width:42px;height:42px;font-size:15px}#cue.soon #num{font-size:30px}#ready{font-size:22px}:root{--ctl:calc(52px + env(safe-area-inset-bottom,0px))}header{padding:5px 16px}nav button{min-height:36px}#stage{height:calc(100vh - var(--ctl) - var(--head,46px));min-height:0}#info{padding:2px 16px}.roll button,#stage.big .roll button{font-size:18px;padding:4px 16px}.roll button.at,#stage.big .roll .at{font-size:30px}}
+@media(max-height:480px){#count{--n:36vh}#count div{font-size:26px;padding:3px 14px}#cue{height:52px}#num{width:42px;height:42px;font-size:15px}#cue.soon #num{font-size:30px}#ready{font-size:22px}:root{--ctl:calc(52px + env(safe-area-inset-bottom,0px))}header{padding:5px 16px}nav button{min-height:36px}#stage{height:calc(100vh - var(--ctl) - var(--head,46px));height:calc(100dvh - var(--ctl) - var(--head,46px));min-height:0}#info{padding:2px 16px}.roll button,#stage.big .roll button{font-size:18px;padding:4px 16px}.roll button.at,#stage.big .roll .at{font-size:30px}}
 #bar{height:6px;background:#24212e}#bar i{display:block;height:100%;width:0;background:var(--c)}
 /* 조작 버튼은 스크롤해도, 크게 보기에서도 늘 화면 맨 아래에 있다 */
 #ctl{position:fixed;left:0;right:0;bottom:0;z-index:10;height:var(--ctl);display:flex;justify-content:center;gap:6px;padding:8px 10px env(safe-area-inset-bottom,0px);background:var(--bg);border-top:1px solid var(--line)}
@@ -109,6 +114,8 @@ li a{padding:11px 8px;font-size:15px;color:var(--dim)}
 </main>
 <script src="timelines-embed.js"></script>
 <script>
+// iOS 15.3 이하 사파리에는 없는 기능을 채운다
+for(const [n,f] of [['findLastIndex',function(t){for(let i=this.length-1;i>=0;i--)if(t(this[i],i,this))return i;return -1}],['findLast',function(t){for(let i=this.length-1;i>=0;i--)if(t(this[i],i,this))return this[i]}]])if(!Array.prototype[n])Object.defineProperty(Array.prototype,n,{value:f,configurable:true,writable:true});
 {
 // 멤버와 같이 부르는 부분. 내장 목록에는 가사 대신 무엇을 하는지만 적는다
 const isSing=w=>w.startsWith('같이 · ');
@@ -241,7 +248,7 @@ function group(){
   }
   // 같은 구호가 반복되면 곡 안에서 같은 방식으로 보이게 가운데값으로 정한다
   const by={};
-  for(const g of groups)for(const f of g.fans)if(f.late!=null)(by[bare(splitRead(f.m.w).body)]??=[]).push(f);
+  for(const g of groups)for(const f of g.fans)if(f.late!=null){const k=bare(splitRead(f.m.w).body);(by[k]=by[k]||[]).push(f)}
   // 곡의 after에 적은 구호는 추정과 관계없이 이어서 외치는 구호로 둔다
   for(const [k,fs] of Object.entries(by)){const d=fs.map(f=>f.late).sort((a,b)=>a-b);if(cur.after?.includes(k)||d[d.length>>1]>=0)for(const f of fs){f.aft=true;f.at=1e9}}
 }
@@ -277,10 +284,15 @@ function beats(text,hits){
 // 챈트 안의 /는 끊어 읽는 자리다
 const slash=h=>h.replace(/ \/ /g,' <b class="cut">/</b> ');
 const beat=c=>c==='/'?.5:/[가-힣]/.test(c)?1:/[ゃゅょャュョっッー]/.test(c)?.3:/[ぁ-ヿ]/.test(c)?.7:/[一-鿿]/.test(c)?1.5:/[a-z0-9]/i.test(c)?.4:0;
-const marks=(text,m)=>{if(m.hits){const b=beats(text,m.hits);let k=0,end=0;
-  // 띄어쓴 자리와 /도 함께 채워 색이 끊기지 않게 한다
-  return w=>[...w].map(x=>{const gap=x===' '||x==='/',h=gap?[end,.04]:b[k++];if(!gap)end=h[0]+h[1];return `<i data-s="${h[0].toFixed(3)}" data-l="${h[1].toFixed(3)}">${esc(x)}</i>`}).join('')}
-  const all=[...text].reduce((n,c)=>n+beat(c),0)||1;let c=0;return w=>m.dur?[...w].map(x=>{if(x===' ')return x;const p=c/all;c+=beat(x);if(x==='/')return '<b class="cut">/</b>';return `<i data-p="${p.toFixed(4)}" data-e="${(c/all).toFixed(4)}">${esc(x)}</i>`}).join(''):slash(esc(w))};
+// 단어 안에서는 줄이 바뀌지 않게 묶고, 글자마다 채울 시각을 달아 둔다
+const knit=(w,f)=>w.split(/( )/).map(t=>t===' '?f(t):t?`<span class="k">${[...t].map(f).join('')}</span>`:'').join('');
+const marks=(text,m)=>{
+  if(m.hits){const b=beats(text,m.hits);let k=0,end=0;
+    // 띄어쓴 자리와 /도 함께 채워 색이 끊기지 않게 한다
+    return w=>knit(w,x=>{const gap=x===' '||x==='/',h=gap?[end,.04]:b[k++];if(!gap)end=h[0]+h[1];return `<i data-t="${esc(x)}" data-s="${h[0].toFixed(3)}" data-l="${h[1].toFixed(3)}">${esc(x)}</i>`})}
+  if(!m.dur)return w=>slash(esc(w));
+  const all=[...text].reduce((n,c)=>n+beat(c),0)||1;let c=0;
+  return w=>knit(w,x=>{if(x===' ')return x;const p=c/all;c+=beat(x);if(x==='/')return '<b class="cut">/</b>';return `<i data-t="${esc(x)}" data-p="${p.toFixed(4)}" data-e="${(c/all).toFixed(4)}">${esc(x)}</i>`})};
 const chant=(m,aft)=>{const p=splitRead(m.w);return `<span class="c${aft?' aft':''}" data-k="${items.indexOf(m)}">${marks(p.body||m.w,m)(p.body||m.w)}${p.read?`<span class="read">${marks(p.read,m)(p.read)}</span>`:''}</span>`};
 function block(g){
   if(g.gap)return `<span class="gap">(${g.gap} 중)</span>${g.fans.length?`<span class="flow">${g.fans.map(f=>chant(f.m)).join('')}</span>`:''}`;
