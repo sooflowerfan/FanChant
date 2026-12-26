@@ -81,7 +81,7 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 .read{display:block;font-size:.55em;line-height:1.4;font-weight:700;color:#c4b5ff}
 #stage{position:-webkit-sticky;position:sticky;top:var(--head);z-index:2}
 #stage.big{position:fixed;top:0;left:0;right:0;bottom:0;height:auto;z-index:11;padding-bottom:env(safe-area-inset-bottom,0px)}
-#exit{position:absolute;left:0;right:0;bottom:16px;z-index:3;margin:auto;width:max-content;padding:6px 16px;border-radius:10px;background:#fff;color:#0b0a10;font-weight:700;font-size:18px;opacity:0;transition:opacity .3s;pointer-events:none}#exit.on{opacity:1}
+#exit{min-height:0;height:40px;padding:0 14px;font-size:15px;font-weight:700}
 #stage.big .roll .g{font-size:22px;font-size:clamp(22px,6vmin,48px)}#stage.big .roll .at{font-size:38px;font-size:clamp(32px,10vmin,96px)}
 [hidden]{display:none!important}
 /* 틈(gap)을 모르는 iOS 14.4 이하. aspect-ratio도 그 뒤에 들어와 구분에 쓴다 */
@@ -109,11 +109,10 @@ li a{padding:11px 8px;font-size:15px;color:var(--dim)}
 </head>
 <body>
 <header><nav id="tabs" aria-label="곡 선택"></nav></header>
-<section id="stage"><div id="info"><span id="song"></span><span id="clock"></span></div><div id="hint"><span>◀ 두 번 터치 −0.5초</span><span>두 번 터치 +0.5초 ▶</span></div><div class="view"><div class="roll" id="roll"></div><div id="count" aria-hidden="true"></div><div id="nudge" role="status"></div><div id="exit">아래로 밀면 나가기</div></div><div id="cue"><b id="num"></b><span id="ready"></span></div></section>
+<section id="stage"><div id="info"><span id="song"></span><span id="clock"></span><button id="exit" hidden>나가기</button></div><div id="hint"><span>◀ 두 번 터치 −0.5초</span><span>두 번 터치 +0.5초 ▶</span></div><div class="view"><div class="roll" id="roll"></div><div id="count" aria-hidden="true"></div><div id="nudge" role="status"></div></div><div id="cue"><b id="num"></b><span id="ready"></span></div></section>
 <div id="bar"><i></i></div>
 <div id="ctl">
 <button id="play">노래 시작</button>
-<button id="reset">처음으로</button>
 <button id="full">크게 보기</button>
 </div>
 <main>
@@ -466,22 +465,11 @@ stage.onclick=e=>{const d=e.clientX<innerWidth/2?-.5:.5,now=performance.now();
   else{tapAt=now;tapSide=d;lone=setTimeout(()=>toast('두 번 누르면 '+(d>0?'+':'−')+'0.5초',d,true,1500),400)}};
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')nudge(e.key==='ArrowLeft'?-.5:.5)});
 el('play').onclick=()=>{if(!run&&t()>total())set(cur.start);go(!run)};
-el('reset').onclick=()=>{set(cur.start);go(false)};
-// 크게 보기에는 버튼이 없다. 화면을 아래로 밀거나 Esc를 누르면 나간다
-const isBig=()=>stage.classList.contains('big');let tip;
-const big=on=>{stage.classList.toggle('big',on);el('ctl').hidden=on;stage.style.transform='';tapAt=-1e9;
-  clearTimeout(tip);el('exit').className=on?'on':'';if(on)tip=setTimeout(()=>{el('exit').className=''},2500);center()};
+// 크게 보기에는 나가기 버튼만 남긴다. PC에서는 Esc로도 나간다
+const big=on=>{stage.classList.toggle('big',on);el('ctl').hidden=on;el('exit').hidden=!on;tapAt=-1e9;clearTimeout(lone);center()};
 el('full').onclick=()=>big(true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&isBig())big(false)});
-let grab=null,pull=0;
-const drop=()=>{const out=grab&&pull>innerHeight/4;grab=null;pull=0;stage.style.transform='';if(out)big(false)};
-stage.addEventListener('touchstart',e=>{const z=window.visualViewport?visualViewport.scale:1;
-  pull=0;stage.style.transform='';grab=isBig()&&e.touches.length===1&&z<1.02?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
-stage.addEventListener('touchmove',e=>{if(!grab)return;if(e.touches.length>1){grab=null;pull=0;stage.style.transform='';return}
-  if(e.cancelable)e.preventDefault();const p=e.touches[0],dy=p.clientY-grab.y;
-  pull=dy>Math.abs(p.clientX-grab.x)*1.5?dy:0;stage.style.transform=pull>12?`translateY(${pull}px)`:''},{passive:false});
-stage.addEventListener('touchend',drop);
-stage.addEventListener('touchcancel',()=>{grab=null;pull=0;stage.style.transform=''});
+el('exit').onclick=e=>{e.stopPropagation();big(false)};
+addEventListener('keydown',e=>{if(e.key==='Escape')big(false)});
 const route=()=>{const s=songs.find(s=>'#'+s.id===location.hash)||songs[0];if(s!==cur)pick(s)};
 addEventListener('hashchange',route);
 const lay=()=>{fit(el('list'));center()};
