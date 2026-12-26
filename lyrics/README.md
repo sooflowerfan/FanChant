@@ -22,4 +22,4 @@
 
 타임라인을 다시 만들려면: `node scripts/build-timeline.mjs` (응원·따라는 영상 cue 기준, 가사는 구간 추정)
 
-`index.html`은 이 파일들을 읽어 화면에 띄웁니다. `timelines-embed.js`는 같은 내용의 오프라인 백업입니다.
+`index.html`은 **timelines-embed.js**(GitHub Pages) 또는 `lyrics/*-타임라인.txt`(로컬 서버)를 읽습니다. txt만 수정했으면 `node scripts/build-timeline.mjs`로 embed를 갱신한 뒤 커밋하세요.

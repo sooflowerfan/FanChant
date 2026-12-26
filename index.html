@@ -344,6 +344,9 @@ async function pick(s){
   if(url){try{const r=await fetch(url);if(r.ok)raw=await r.text()}catch{}}
   if(cur!==s)return;
   lines=parse(raw);
+  if(!lines.some(l=>l.t!=null&&(l.kind==='lyric'||l.kind==='sing'))){
+    console.warn('타임라인 없음 — timelines-embed.js 누락. node scripts/build-timeline.mjs 후 배포하세요.');
+  }
   $('song').textContent=s.name;
   [...$('tabs').children].forEach((b,k)=>b.setAttribute('aria-pressed',songs[k]===s));
   build();set(s.start);$('play').textContent='노래 시작';
