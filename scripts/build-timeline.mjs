@@ -106,7 +106,7 @@ function fanMatch(line, cueText) {
   if (line.includes('수 련') && cueText.includes('수 련')) return true;
   if (line.includes('치로미스나인') && cueText.includes('치로미스나인')) return true;
   if (line.includes('캐치') && cueText.includes('캐치')) return true;
-  if (line.includes('최예나') && cueText.includes('최예나')) return true;
+  if (line.includes('김수련') && cueText.includes('김수련')) return true;
   if (line === '네!' && cueText.includes('네')) return true;
   if (line.includes('체포') && cueText.includes('체포')) return true;
   if (line.includes('마지') && cueText.includes('마지')) return true;
@@ -124,12 +124,12 @@ function assignYena(rows, cues) {
       c[1].includes('함성') ||
       c[1].includes('네') ||
       c[1].includes('캐치 캐치') ||
-      c[1].includes('최예나'),
+      c[1].includes('김수련'),
   );
   const introCue = cues.find((c) => c[1].includes('캐치 캐치'));
   for (const row of rows) {
     if (row.t != null) continue;
-    if (row.w === '최예나!') {
+    if (row.w === '김수련!') {
       row.t = introCue?.[0] ?? 20;
       row.dur = 0.8;
     } else if (row.w === '캐치캐치!') {
