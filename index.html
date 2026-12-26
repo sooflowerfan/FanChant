@@ -19,15 +19,15 @@ button{min-height:44px;border:0;border-radius:10px;background:#24212e;padding:0 
 /* 곡 버튼은 스크롤해도 늘 맨 위 한 줄에 있다 */ header{position:-webkit-sticky;position:sticky;top:0;z-index:5;height:var(--head);padding:6px 8px;background:var(--bg)}
 nav{display:flex;gap:5px} nav button{flex:1 1 0;max-width:170px;height:44px;padding:0 2px;font-size:13px;line-height:1.2;word-break:keep-all}
 nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
-#stage{background:#17151f;height:min(60vh,calc(100vh - var(--ctl) - var(--head)));min-height:240px;display:flex;flex-direction:column}
-#info{display:flex;align-items:center;gap:12px;padding:8px 16px;font-weight:700;font-size:15px}
+#stage{background:#17151f;height:calc((100vh - var(--ctl) - var(--head))*.6);height:calc((100svh - var(--ctl) - var(--head))*.6);min-height:240px;display:flex;flex-direction:column}
+#info{display:flex;align-items:center;gap:12px;padding:5px 16px 2px;font-weight:700;font-size:15px}
 #song{flex:1}#hint{flex:none;display:flex;justify-content:space-between;padding:0 16px 4px;color:var(--c);font-size:13px;line-height:20px;white-space:nowrap}
 #stage{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #nudge{position:absolute;left:16px;top:10px;z-index:3;padding:4px 14px;border-radius:10px;background:#fff;color:#0b0a10;font-weight:700;font-size:22px;opacity:0;transition:opacity .2s;pointer-events:none}#nudge.right{left:auto;right:16px}#nudge.on{opacity:1}#nudge.tip{font-size:16px}
 #clock{font-variant-numeric:tabular-nums}
 /* 다음에 외칠 구호. 3초 전부터 밝아지며 3 2 1을 센다 */
-#cue{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:14px;height:76px;padding:0 16px;border-top:1px solid var(--line);color:var(--dim);font-weight:700}
-#num{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#24212e;font-variant-numeric:tabular-nums}
+#cue{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:14px;height:60px;padding:0 16px;border-top:1px solid var(--line);color:var(--dim);font-weight:700}
+#num{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#24212e;font-variant-numeric:tabular-nums}
 #ready{flex:1;font-size:21px;font-size:clamp(20px,5.6vw,34px);line-height:1.2;max-height:2.4em;overflow:hidden;word-break:keep-all}
 #ready small{display:block;font-size:.75em}
 #ready.dense{font-size:19px;max-height:none}
@@ -47,11 +47,10 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 .view{flex:1;overflow:hidden;position:relative}
 .view::before,.view::after{content:'';position:absolute;left:0;right:0;height:14%;z-index:1;pointer-events:none}
 .view::before{top:0;background:linear-gradient(#17151f,rgba(23,21,31,0))}.view::after{bottom:0;background:linear-gradient(rgba(23,21,31,0),#17151f)}
-/* 멈춰 있을 때(free)는 가사를 손으로 내려 볼 수 있고, 재생 중(lock)에는 화면이 움직이지 않는다 */
+/* 멈춰 있을 때(free)는 가사를 손으로 내려 볼 수 있고, 재생 중에는 움직이지 않는다. 아래 목록은 언제나 스크롤된다 */
 .view.free{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .view.free::before,.view.free::after{display:none}
 .view.free .roll{transition:none}.view.free .roll .g{opacity:.85}.view.free .roll .g.at{opacity:1}
-html.lock,html.lock body{overflow:hidden}
 .roll{position:absolute;top:0;left:0;right:0;transition:transform .35s ease-out}
 .roll .g{display:block;width:100%;min-height:0;background:none;border-radius:0;padding:10px 16px;text-align:left;font-weight:700;font-size:20px;font-size:clamp(19px,5.4vw,32px);line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;opacity:.4}
 .roll .g.near{opacity:.7}
@@ -173,7 +172,7 @@ const isSing=w=>w.startsWith('같이 · ');
 const songs=[
 {id:'fromis9',one:['꿈만 같던 지난 겨울에 난'],
   // 따라 부르는 "오"의 가락. 챈트 시각마다 [몇 초 뒤, 길이, 음 높이(반음 번호)]. 음원의 뒷목소리에서 쟀다
-  tune:{149.7:[[0,.23,84],[.23,.88,82],[1.12,.4,79],[1.52,.28,80]],153.33:[[0,.38,84],[.38,.86,82],[1.27,.4,79],[1.67,.3,80]],157.1:[[0,.33,87],[.33,.64,85],[.97,.31,84],[1.3,.42,82]]},team:[[161,169]],
+  tune:{149.57:[[0,.35,84],[.35,.56,82],[.91,.31,80],[1.22,.53,79],[1.75,.32,80]],153.31:[[0,.39,84],[.39,.61,82],[1,.26,80],[1.26,.46,79],[1.72,.31,80]],157.1:[[0,.33,87],[.33,.59,85],[.92,.22,84],[1.14,.54,82],[1.68,.34,80]]},team:[[161,169]],
   // 음원에서 잰 단어마다 부르기 시작하는 시각. 줄의 시작 시각으로 찾는다
   words:{4.64:[4.64,5.28,5.8,7.38,7.64,8.72,9.32],9.96:[9.96,10.36,11.12],12.6:[12.6,13.28,14.04,16,16.84,18.28],19.88:[19.88],27.28:[27.28],29.26:[29.26,30.32,30.86],34.88:[34.88,35.26,35.76,36.5],38.64:[38.64,39.24,40.3,40.92],41.88:[41.88,42.32,43.1],45.38:[45.38,47.32],49.66:[49.66],51.52:[51.52],57.22:[57.22,57.76,58.26,59.84,60.08,61.02,61.74],62.28:[62.28,62.76,63.58],65.1:[65.1,65.76,66.52,68.4,69.26,70.74],72.16:[72.16,72.52,73.3,74.94,75.9],77.28:[77.28,77.76],80.12:[80.12,80.84,81.48,82.68,83.2],85.1:[85.1,85.44,85.94,86.88],89.18:[89.18,89.55,90.75,91.12,91.62,92.28,94.18],96.78:[96.78,97.4,98.54,99.72],103.52:[103.52,104,107.26,107.78,108.08,108.48,109],111.5:[111.5,111.85],113.4:[113.4,113.7],115.3:[115.3,115.96,116.6,117.84],119.06:[119.06,119.66,120.12,121.74,121.98,122.84,123.58],124.2:[124.2,124.68,125.44],126.96:[126.96,127.64,128.34,130.28,131.16,132.6],134.04:[134.04,134.4,135.16,136.82,137.76],139.16:[139.16,139.6],141.96:[141.96,142.74,143.34,144.52,145.04],147.02:[147.02,147.38,147.8,148.74],155.54:[155.54,155.84],171.96:[171.96,172.72,173.32,174.56,175.08],176.96:[176.96,177.34,177.84,178.8]},
   // 음원에서 잰 글자마다 부르는 시각
@@ -614,8 +613,7 @@ function center(){lanes();const R=el('roll'),V=R.parentNode,e=R.children[Math.ma
   else{R.style.transform='none';if(!held)V.scrollTop=-y}}
 // 시작하면 보던 자리에서 지금 가사로 미끄러져 가고 스크롤을 잠근다. 멈추면 그 자리에서 스크롤을 푼다
 function hold(){const R=el('roll'),V=R.parentNode,free=V.classList.contains('free');held=false;
-  document.documentElement.classList.toggle('lock',run);
-  if(run&&free){const y=V.scrollTop;V.scrollTop=0;R.style.transform=`translateY(${-y}px)`;R.offsetHeight;V.classList.remove('free');V.scrollTop=0;R.offsetHeight;scrollTo(0,0)}
+  if(run&&free){const y=V.scrollTop;V.scrollTop=0;R.style.transform=`translateY(${-y}px)`;R.offsetHeight;V.classList.remove('free');V.scrollTop=0;R.offsetHeight;if(stage.getBoundingClientRect().top<0)scrollTo(0,0)}
   else if(!run)V.classList.add('free');
   center()}
 // 다음 구호와 남은 시간. 1.5초 안에 이어지는 구호는 셋까지 함께 미리 보여준다
@@ -750,8 +748,9 @@ stage.onclick=e=>{const d=e.clientX<innerWidth/2?-.5:.5,now=performance.now();
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')nudge(e.key==='ArrowLeft'?-.5:.5)});
 const view=el('roll').parentNode,grab=()=>{if(!run)held=true};
 view.addEventListener('wheel',grab,{passive:true});view.addEventListener('touchmove',grab,{passive:true});
-// 예전 iOS는 overflow만으로 화면이 잠기지 않는다
-document.addEventListener('touchmove',e=>{if(run&&e.cancelable)e.preventDefault()},{passive:false});
+// 재생 중에 가사창을 밀어도 화면이 딸려 움직이지 않는다
+const still=e=>{if(run&&e.cancelable)e.preventDefault()};
+stage.addEventListener('touchmove',still,{passive:false});stage.addEventListener('wheel',still,{passive:false});
 const start=()=>{if(t()>total())set(cur.start);go(true)};
 el('play').onclick=()=>run?go(false):start();
 // 크게 보기에는 나가기 버튼만 남긴다. PC에서는 Esc로도 나간다
