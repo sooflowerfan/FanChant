@@ -8,21 +8,21 @@ const S = '따라 부르기';
 
 const songs = {
   fromis9: [
-    [3, '함성!', 5], [18, '프로미스나인', 2], [33, S, 1.7], [48.5, 'Woo', 1], [51.5, '응', 0.8],
+    [3, '함성!', 5], [18, '치로미스나인', 2], [33, S, 1.7], [48.5, 'Woo', 1], [51.5, '응', 0.8],
     [55.5, S, 1.2], [61, S, 1.8], [63, S, 1.7], [71.5, S, 1], [79, S, 1],
     [113, 'Yeah', 1], [115, 'Yeah', 1], [117.5, '하얀 그리움', 1.5], [123, S, 1.4], [124.5, S, 2],
     [133, S, 1], [141, S, 1], [150, 'Oh', 2], [153.5, 'Oh', 2], [157.5, 'Oh', 1.7],
-    [164.2, '송하영', 1], [165.2, '박지원', 0.8], [166, '이채영', 1], [168, '이나경', 0.7],
-    [168.7, '백지헌', 1], [169.7, '프로미스나인', 2], [181, '함성!', 2.5],
+    [164.2, '마텐시', 1], [165.2, '뀨냥냥', 0.8], [166, '꽁 주', 1], [168, '슈 마', 0.7],
+    [168.7, '수 련', 1], [169.7, '치로미스나인', 2], [181, '함성!', 2.5],
   ],
   aespa: [
-    [29.8, 'aespa! KISS N TELL!', 1.7], [34.5, S, 1.5], [38.3, S, 1.5], [42, S, 1.5], [47.3, S, 5], [55, S, 5],
+    [29.8, '치스파! KISS N TELL!', 1.7], [34.5, S, 1.5], [38.3, S, 1.5], [42, S, 1.5], [47.3, S, 5], [55, S, 5],
     [84, S, 1], [88.5, S, 1.5], [92, S, 0.8], [96, S, 1.3], [101, S, 5], [109, S, 4.5],
     [131, S, 2.7], [143.5, S, 1.5], [147.3, S, 1.4], [151, S, 1.3], [156, S, 5], [164, S, 4.5],
-    [171.3, '함성!', 2.4], [173.8, 'aespa!', 1.4], [176.2, 'KISS N TELL!', 2.4], [181.2, 'aespa!', 1.4],
+    [171.3, '함성!', 2.4], [173.8, '치스파!', 1.4], [176.2, 'KISS N TELL!', 2.4], [181.2, '치스파!', 1.4],
   ],
   bestie: [
-    [11, '베스티 베스티', 2], [13, '베스티 베스티', 2], [15, '베스티 베스티', 1.8], [17, '베.스.티.짱', 2.5],
+    [11, '마텐시 백이로', 2], [13, '수 련 꽁 주', 2], [15, '치스티 치스티', 1.8], [17, '치.스.티.짱', 2.5],
     [22, S, 1.7], [53, S, 1.7], [58, '야', 1.7], [60, '야', 1.8], [62, 'Hey', 1.7], [68, S, 1.7],
     [74, '야', 1.5], [76, '야', 1.2], [78, 'Hey', 1.2], [82, '뚜루뚜', 1.8], [84, '뚜뚜', 1.8],
     [86, '뚜루뚜', 1.8], [90, '뚜루뚜', 1.8], [92, '뚜뚜', 1.8], [94, '뚜루뚜', 1.2],
@@ -39,14 +39,14 @@ const songs = {
     [174.5, 'Catch catch', 1.4], [176, 'DA (줄 끝마다)', 4.8], [183, 'DA (줄 끝마다)', 7.8], [191, '함성!', 3],
   ],
   illit: [
-    [51.3, '호루라기 삑– 삑– 삑– 삑–', 6], [57.6, '호루라기 삑– 삑– 삑– 삑–', 6.6], [67.8, 'ILLIT', 1], [69.7, '호루라기 삑 삑', 1.2],
-    [74.6, 'ILLIT', 1.2], [76.6, '호루라기 삑 삑', 1.2], [103.6, '윤아 민주 모카 원희 이로하 아일릿!', 3.2],
-    [110.6, 'ILLIT', 1.2], [112.5, '호루라기 삑 삑', 1.3], [117.3, 'ILLIT', 1], [119, '호루라기 삑 삑', 1],
+    [51.3, '호루라기 삑– 삑– 삑– 삑–', 6], [57.6, '호루라기 삑– 삑– 삑– 삑–', 6.6], [67.8, '치일릿', 1], [69.7, '호루라기 삑 삑', 1.2],
+    [74.6, '치일릿', 1.2], [76.6, '호루라기 삑 삑', 1.2], [103.6, '마지 텐시 수련 꽁주 백이로 치일릿!', 3.2],
+    [110.6, '치일릿', 1.2], [112.5, '호루라기 삑 삑', 1.3], [117.3, '치일릿', 1], [119, '호루라기 삑 삑', 1],
     [120.2, '호루라기 삐– 삑 삑삑', 3], [123.7, '호루라기 삐– 삑 삑삑', 3], [127, '호루라기 삐– 삑 삑삑', 2.8],
-    [130.2, '호루라기 삐– 삑 삑삑', 3], [146, S, 2], [152.6, S, 2], [171.5, 'ILLIT', 1.2], [173.4, '호루라기 삑 삑', 1.3],
-    [178, 'ILLIT', 1], [180, '호루라기 삑 삑', 1.3], [187.8, '윤아 민주 모카 원희 이로하 아일릿', 4.6], [192.6, '체포하겠어!', 1.4],
-    [197.7, 'ILLIT', 1], [199.5, '호루라기 삑 삑', 1.3], [204.5, 'ILLIT', 1.2], [206.4, '호루라기 삑 삑', 1.3],
-    [207.8, 'ILLIT ILLIT', 2.8], [210.8, 'ILLIT ILLIT', 2.8], [213.8, 'ILLIT ILLIT', 2.8], [216.8, 'ILLIT ILLIT', 3.4],
+    [130.2, '호루라기 삐– 삑 삑삑', 3], [146, S, 2], [152.6, S, 2], [171.5, '치일릿', 1.2], [173.4, '호루라기 삑 삑', 1.3],
+    [178, '치일릿', 1], [180, '호루라기 삑 삑', 1.3], [187.8, '마지 텐시 수련 꽁주 백이로 치일릿', 4.6], [192.6, '체포하겠어!', 1.4],
+    [197.7, '치일릿', 1], [199.5, '호루라기 삑 삑', 1.3], [204.5, '치일릿', 1.2], [206.4, '호루라기 삑 삑', 1.3],
+    [207.8, '치일릿 치일릿', 2.8], [210.8, '치일릿 치일릿', 2.8], [213.8, '치일릿 치일릿', 2.8], [216.8, '치일릿 치일릿', 3.4],
   ],
 };
 
@@ -87,8 +87,8 @@ function fanMatch(line, cueText) {
   const b = norm(cueText);
   if (a.includes(b) || b.includes(a)) return true;
   if (line.includes('함성') && cueText.includes('함성')) return true;
-  if (line.includes('베스티') && cueText.includes('베스티')) return true;
-  if (line.includes('ILLIT') && cueText.includes('ILLIT')) return true;
+  if (line.includes('치스티') && cueText.includes('치스티')) return true;
+  if (line.includes('치일릿') && cueText.includes('치일릿')) return true;
   if (line.includes('호루라기') && cueText.includes('호루라기')) return true;
   if (line.includes('Catch') && cueText.includes('Catch')) return true;
   if (line === '야' && cueText === '야') return true;
@@ -99,19 +99,19 @@ function fanMatch(line, cueText) {
   if (line === '응' && cueText === '응') return true;
   if (line.includes('Yeah') && cueText.includes('Yeah')) return true;
   if (line.includes('하얀 그리움') && cueText.includes('하얀 그리움')) return true;
-  if (line.includes('송하영') && cueText.includes('송하영')) return true;
-  if (line.includes('박지원') && cueText.includes('박지원')) return true;
-  if (line.includes('이채영') && cueText.includes('이채영')) return true;
-  if (line.includes('이나경') && cueText.includes('이나경')) return true;
-  if (line.includes('백지헌') && cueText.includes('백지헌')) return true;
-  if (line.includes('프로미스나인') && cueText.includes('프로미스나인')) return true;
+  if (line.includes('마텐시') && cueText.includes('마텐시')) return true;
+  if (line.includes('뀨냥냥') && cueText.includes('뀨냥냥')) return true;
+  if (line.includes('꽁 주') && cueText.includes('꽁 주')) return true;
+  if (line.includes('슈 마') && cueText.includes('슈 마')) return true;
+  if (line.includes('수 련') && cueText.includes('수 련')) return true;
+  if (line.includes('치로미스나인') && cueText.includes('치로미스나인')) return true;
   if (line.includes('캐치') && cueText.includes('캐치')) return true;
   if (line.includes('최예나') && cueText.includes('최예나')) return true;
   if (line === '네!' && cueText.includes('네')) return true;
   if (line.includes('체포') && cueText.includes('체포')) return true;
-  if (line.includes('윤아') && cueText.includes('윤아')) return true;
+  if (line.includes('마지') && cueText.includes('마지')) return true;
   if (line.includes('KISS') && cueText.includes('KISS')) return true;
-  if (line.includes('aespa') && cueText.includes('aespa')) return true;
+  if (line.includes('치스파') && cueText.includes('치스파')) return true;
   return false;
 }
 
