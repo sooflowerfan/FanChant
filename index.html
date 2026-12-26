@@ -26,22 +26,27 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 #nudge{position:absolute;left:16px;top:10px;z-index:3;padding:4px 14px;border-radius:10px;background:#fff;color:#0b0a10;font-weight:700;font-size:22px;opacity:0;transition:opacity .2s;pointer-events:none}#nudge.right{left:auto;right:16px}#nudge.on{opacity:1}#nudge.tip{font-size:16px}
 #clock{font-variant-numeric:tabular-nums}
 /* 다음에 외칠 구호. 3초 전부터 밝아지며 3 2 1을 센다 */
-#cue{flex:none;display:flex;align-items:center;gap:14px;height:76px;padding:0 16px;border-top:1px solid var(--line);color:var(--dim);font-weight:700}
+#cue{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:14px;height:76px;padding:0 16px;border-top:1px solid var(--line);color:var(--dim);font-weight:700}
 #num{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#24212e;font-variant-numeric:tabular-nums}
 #ready{flex:1;font-size:21px;font-size:clamp(20px,5.6vw,34px);line-height:1.2;max-height:2.4em;overflow:hidden;word-break:keep-all}
 #ready small{display:block;font-size:.75em}
 #ready.dense{font-size:19px;max-height:none}
 /* 화면 가운데에 크게 겹치는 3 2 1. 뒤의 가사와 구호가 비쳐 보인다 */
-#count{--n:min(56vw,30vh);position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;pointer-events:none;color:var(--c);font-weight:700;text-align:center}
+#count{--n:min(56vw,30vh);position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;color:var(--c);font-weight:700;text-align:center}
 #count span{position:absolute;left:0;right:0;top:calc(50% - var(--n)/2);font-size:var(--n);line-height:1;opacity:.42;font-variant-numeric:tabular-nums;animation:pop .25s ease-out}
 /* 숫자 바로 밑에 준비할 구호. 지금 부르는 줄은 가리지 않는다 */
 #count div{position:absolute;left:50%;top:calc(50% + var(--n)/2 - 4px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:6px 16px;border-radius:12px;background:var(--c);color:#0b0a10;font-size:28px;font-size:clamp(24px,7.4vw,44px);line-height:1.2;word-break:keep-all}
-#count div.long{font-size:20px}
+#count div.long{font-size:20px;top:min(calc(50% + var(--n)/2 - 4px),calc(100% - 66px))}
 #count small{display:block;font-size:.6em}
 @keyframes pop{from{transform:scale(1.35);opacity:0}}
 #cue.soon{color:var(--c);background:#1d2a38}
 #cue.soon #num{background:var(--c);color:#0b0a10;font-size:40px;line-height:1}
 #cue.none{visibility:hidden}
+/* 빠르게 외치는 챈트는 나오기 전에 실제 속도로 글자를 흘려 보여준다 */
+.fast{position:absolute;padding:0 9px;border-radius:9px;background:#ffb454;color:#0b0a10;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap}
+#ready .fast{top:-10px;left:86px}#count .fast{top:-12px;left:50%;transform:translateX(-50%)}
+#ready i{font-style:normal;animation:pace 4s linear infinite}
+@keyframes pace{0%,8%{color:#ffb454}14%,100%{color:var(--dim)}}
 .view{flex:1;overflow:hidden;position:relative}
 .view::before,.view::after{content:'';position:absolute;left:0;right:0;height:14%;z-index:1;pointer-events:none}
 .view::before{top:0;background:linear-gradient(#17151f,rgba(23,21,31,0))}.view::after{bottom:0;background:linear-gradient(rgba(23,21,31,0),#17151f)}
@@ -147,7 +152,7 @@ const songs=[
 [10.9,'마텐시 백이로',2],[12.9,'수 련 꽁 주',2],[14.8,'치스티 치스티',1.8],[16.7,'치.스.티.짱',2.5],[22,'같이 · 끝말 3글자',1.7],[53,'같이 · 끝말 2글자',1.7],[58.1,'야',1.7],[60.1,'야',1.8],[62.3,'Hey',1.7],[68,'같이 · 끝말 2글자',1.7],[73.8,'야',1.5],[75.7,'야',1.2],[77.9,'Hey',1.2],[82,'뚜루뚜',1.8],[84,'뚜뚜',1.8],[86,'뚜루뚜',1.8],[89.8,'뚜루뚜',1.8],[91.8,'뚜뚜',1.8],[93.8,'뚜루뚜',1.2],[131,'같이 · 끝말 2글자',1.7],[136.2,'야',1.7],[138.1,'야',1.7],[140.4,'Hey',1.7],[146,'같이 · 끝말 2글자',1.7],[151.8,'야',1.3],[153.7,'야',1.3],[156,'Hey',1.2],[175.7,'뚜루뚜',1.5],[177.6,'뚜뚜',2.3],[179.6,'뚜루뚜',1.5],[183.5,'뚜루뚜',1.9],[185.4,'뚜뚜',1.9],[187.4,'뚜루뚜',1.8]]},
 {id:'yena',start:13,after:['캐치캐치'],tab:'캐치 캐치',name:'YENA · 캐치 캐치',yt:'vYhQQViNVuY',cues:[
 [16.2,'김수련!',0.6],[19.7,'캐치 캐치!',1],[21.9,'DA! 〔따!〕',0.5],[23.7,'DA! 〔따!〕',0.5],[25.5,'DA! 〔따!〕',0.5],[28.8,'DA! 〔따!〕',0.5],[30.7,'DA! 〔따!〕',0.5],[32.4,'DA! 〔따!〕',0.5],[48.4,'Oh oh',0.9],[50.2,'Oh oh',0.9],[51.9,'Oh oh',0.9],[55.4,'Oh oh',0.9],[57.1,'Oh oh',0.9],[75.4,'Catch catch',1.8],[77.6,'DA! 〔따!〕',0.5],[79.3,'DA! 〔따!〕',0.5],[81.1,'DA! 〔따!〕',0.5],[84.6,'DA! 〔따!〕',0.5],[86.3,'DA! 〔따!〕',0.5],[88,'DA! 〔따!〕',0.5],[91,'함성!',3],[103.6,'네!',1.3],[111,'Oh oh',0.9],[112.7,'Oh oh',0.9],[114.5,'Oh oh',0.9],[118,'Oh oh',0.9],[119.7,'Oh oh',0.9],[138,'Catch catch',1.4],[140.1,'DA! 〔따!〕',0.5],[141.8,'DA! 〔따!〕',0.5],[143.6,'DA! 〔따!〕',0.5],[147.1,'DA! 〔따!〕',0.5],[148.9,'DA! 〔따!〕',0.5],[150.6,'DA! 〔따!〕',0.5],[160,'함성!',4.8],[174.5,'Catch catch',1.4],[176.7,'DA! 〔따!〕',0.5],[178.5,'DA! 〔따!〕',0.5],[180.2,'DA! 〔따!〕',0.5],[183.7,'DA! 〔따!〕',0.5],[185.4,'DA! 〔따!〕',0.5],[187.1,'DA! 〔따!〕',0.5],[190.6,'DA! 〔따!〕',0.5],[191,'함성!',3]]},
-{id:'illit',start:51,pair:['삑삑삑삑','치일릿! 치일릿!'],gaps:[[51,64.5,'전주'],[134,141.7,'간주'],[182,193.7,'간주']],tab:'체포하겠어',name:'ILLIT · 체포하겠어',yt:'89Hb35BWzRw',cues:[
+{id:'illit',start:51,fast:['마지 텐시 수련 꽁주 백이로 치일릿!'],pair:['삑삑삑삑','치일릿! 치일릿!'],gaps:[[51,64.5,'전주'],[134,141.7,'간주'],[182,193.7,'간주']],tab:'체포하겠어',name:'ILLIT · 체포하겠어',yt:'89Hb35BWzRw',cues:[
 [51.3,'삑 삑 삑 삑',6],[57.6,'삑 삑 삑 삑',6.6],[67.8,'치일릿',1],[69.6,'삑 삑',1],[74.4,'치일릿',1.2],[76.1,'삑 삑',1],[103.6,'마지 텐시 수련 꽁주 백이로 치일릿!',3.2],[110.5,'치일릿',1.2],[112.2,'삑 삑',1],[117.1,'치일릿',1],[118.9,'삑 삑',1],[120.1,'삑삑삑삑',1.6],[123.4,'삑삑삑삑',1.6],[126.7,'삑삑삑삑',1.6],[130,'삑삑삑삑',1.6],[146,'같이 · 끝말 5글자',2],[152.6,'같이 · 끝말 5글자',2],[171.3,'치일릿',1.2],[173.2,'삑 삑',1],[177.9,'치일릿',1],[179.6,'삑 삑',1],[187.5,'마지 텐시 수련 꽁주 백이로 치일릿',4.6],[192.4,'체포하겠어!',1.4],[197.7,'치일릿',1],[199.5,'삑 삑',1],[204.2,'치일릿',1.2],[205.9,'삑 삑',1],[207.2,'치일릿 치일릿',2.8],[210.4,'치일릿 치일릿',2.8],[213.6,'치일릿 치일릿',2.8],[216.8,'치일릿 치일릿',3.4]]}
 ];
 const el=i=>document.getElementById(i),stage=el('stage');
@@ -390,6 +395,18 @@ function center(){fit(el('roll'));const e=el('roll').children[Math.max(0,at)];if
   el('roll').style.transform=`translateY(${Math.max(h/2-e.offsetHeight/2,h*.1)-e.offsetTop}px)`}
 // 다음 구호와 남은 시간. 1.5초 안에 이어지는 구호는 셋까지 함께 미리 보여준다
 let cued;
+// 다음 챈트 칸에서 챈트의 박자를 실제 속도로 미리 흘린다. fast에 적은 챈트에는 "빠르게"를 붙인다
+const quick=m=>(cur.fast||[]).includes(m.w.trim());
+const lone1=m=>[...bare(splitRead(m.w).body)].length<2;
+// 함성과 한 글자 챈트는 흘릴 박자가 없다. once면 wait초 뒤에 한 번만, 아니면 되풀이한다
+function rehearse(set,html,room,once,wait){
+  if(set.some(m=>!m.hits||/^함성/.test(m.w)||isSing(m.w))||set.length===1&&lone1(set[0]))return html;
+  const t0=set[0].t,len=Math.max(...set.map(m=>{const e=m.hits[m.hits.length-1];return m.t-t0+e[0]+e[1]}));
+  if(once&&wait+len+.3>room)return html;
+  const all=(len+1.2).toFixed(2),row=(m,text)=>{const h=beats(text,m.hits);let k=0;
+    return [...text].map(c=>c===' '?c:c==='/'?'<b class="cut">/</b>':`<i style="animation-duration:${all}s;animation-delay:${(wait+m.t-t0+h[k++][0]).toFixed(2)}s${once?';animation-iteration-count:1':''}">${esc(c)}</i>`).join('')};
+  const read=set.map(m=>[m,splitRead(m.w).read]).filter(q=>q[1]);
+  return set.map(m=>row(m,splitRead(m.w).body||m.w)).join(' ')+(read.length?`<small>${read.map(q=>row(q[0],q[1])).join(' ')}</small>`:'')}
 function cue(x,n){
   // 앞 챈트와 4초 안에 이어지는 챈트는 세지 않는다. 앞 챈트를 외치는 중에 숫자가 뜨면 헷갈린다
   const prev=n&&items.findLast(m=>m.kind!=='lyric'&&m.t<n.t),chain=!!n&&(prev?n.t-prev.t<4:n.t-cur.start<3);
@@ -400,10 +417,13 @@ function cue(x,n){
   const set=[n];for(const m of items)if(m.kind!=='lyric'&&m!==n&&m.t>=n.t&&set.length<3&&m.t-set[set.length-1].t<1.5)set.push(m);
   const read=splitRead(n.w).read,html=set.map(m=>slash(esc(splitRead(m.w).body||m.w))).join(' ')+(read?`<small>${slash(esc(set.map(m=>splitRead(m.w).read).join(' ')))}</small>`:'');
   // 멈춰 있을 때는 가운데 숫자와 구호를 띄우지 않는다
-  el('count').innerHTML=soon&&run?`<span>${left}</span><div${set.reduce((a,m)=>a+splitRead(m.w).body.length,0)>18?' class="long"':''}>${html}</div>`:'';
+  const tag=quick(n)?'<b class="fast">빠르게</b>':'';
+  el('count').innerHTML=soon&&run?`<span>${left}</span><div${set.reduce((a,m)=>a+splitRead(m.w).body.length,0)>18?' class="long"':''}>${tag}${html}</div>`:'';
   el('num').textContent=chain?'다음':soon?left:left+'초';
   el('ready').classList.toggle('dense',!!read);
-  el('ready').innerHTML=html;
+  // 세는 동안에는 흘리지 않는다. 지금 외치라는 뜻으로 보일 수 있다
+  const next=soon&&run?html:tag+rehearse(set,html,n.t-x,chain,chain&&prev?Math.max(0,prev.t+prev.d-x):0);
+  if(el('ready').dataset.h!==next){el('ready').dataset.h=next;el('ready').innerHTML=next}
 }
 // 지금 구절에서 부른 자리까지 색을 채운다
 let sungAt=-1;
