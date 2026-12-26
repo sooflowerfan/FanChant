@@ -75,7 +75,8 @@ function parseUntimed(content) {
 function fmt(sec) {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
-  return `${m}:${s.toFixed(1).padStart(4, '0')}`;
+  const x = s.toFixed(2).replace(/0$/, '');
+  return `${m}:${x.padStart(x.length - x.indexOf('.') + 2, '0')}`;
 }
 
 function norm(s) {
