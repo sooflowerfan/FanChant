@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>큰 글씨 응원법</title>
+<meta name="claude:search" content="케이팝 다섯 곡의 팬 구호를 큰 글씨로 보여주는 응원법 페이지. 노래 시작을 누르면 위의 가사창과 아래의 응원창에서 이전, 현재, 다음 줄이 유튜브 가사처럼 위로 흐르고, 구호가 들릴 때 버튼을 누르면 시간이 다시 맞춰진다. 하늘색 강조의 어두운 공연장용 화면. 응원법 프롬프터, fanchant guide, teleprompter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+/* 공연장에서 보는 화면이라 테마와 관계없이 항상 어둡게 */
+:root{color-scheme:dark;--c:#B7E0FE;--bg:#0b0a10;--ink:#fff;--dim:#b9b5c6;--line:#322f3e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",sans-serif;overflow-x:clip}
+button,a{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;background:#24212e;padding:0 14px;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header{padding:14px 16px 10px}
+h1{font-size:17px;margin:0 0 10px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
+#stage{background:#17151f;height:64vh;min-height:320px;display:flex;flex-direction:column}
+#info{display:flex;align-items:center;gap:12px;padding:8px 16px;font-weight:700;font-size:15px}
+#song{flex:1}#clock{font-variant-numeric:tabular-nums}
+#small{min-height:36px}
+/* 다음에 외칠 구호. 3초 전부터 밝아지며 3 2 1을 센다 */
+#cue{flex:none;display:flex;align-items:center;gap:14px;height:76px;padding:0 16px;border-top:1px solid var(--line);color:var(--dim);font-weight:700}
+#num{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#24212e;font-variant-numeric:tabular-nums}
+#ready{flex:1;font-size:clamp(20px,5.6vw,34px);line-height:1.2;max-height:2.4em;overflow:hidden;word-break:keep-all}
+#ready small{display:block;font-size:.75em}
+#ready.dense{font-size:19px;max-height:none}
+/* 화면 가운데에 크게 겹치는 3 2 1. 뒤의 가사와 구호가 비쳐 보인다 */
+#count{--n:min(56vw,30vh);position:absolute;inset:0;z-index:1;pointer-events:none;color:var(--c);font-weight:700;text-align:center}
+#count span{position:absolute;left:0;right:0;top:calc(50% - var(--n)/2);font-size:var(--n);line-height:1;opacity:.42;font-variant-numeric:tabular-nums;animation:pop .25s ease-out}
+/* 숫자 바로 밑에 준비할 구호. 지금 부르는 줄은 가리지 않는다 */
+#count div{position:absolute;left:50%;top:calc(50% + var(--n)/2 - 4px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:6px 16px;border-radius:12px;background:var(--c);color:#0b0a10;font-size:clamp(24px,7.4vw,44px);line-height:1.2;word-break:keep-all}
+#count div.long{font-size:20px}
+#count small{display:block;font-size:.6em}
+@keyframes pop{from{transform:scale(1.35);opacity:0}}
+#cue.soon{color:var(--c);background:#1d2a38}
+#cue.soon #num{background:var(--c);color:#0b0a10;font-size:40px;line-height:1}
+#cue.none{visibility:hidden}
+.view{flex:1;overflow:hidden;position:relative;-webkit-mask:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.roll{position:absolute;inset:0 0 auto;transition:transform .35s ease-out}
+.roll button{display:block;width:100%;min-height:0;background:none;border-radius:0;padding:10px 16px;text-align:left;font-weight:700;font-size:clamp(19px,5.4vw,32px);line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;opacity:.4}
+.roll button.near{opacity:.7}
+.roll button.at{opacity:1;font-size:clamp(28px,8vw,58px);background:#241f30}
+/* 구호는 겹치는 가사 단어 바로 밑에 붙는다. 줄이 넘어가도 단어와 함께 움직인다 */
+.u{display:inline-block;vertical-align:top}
+.u>.w{display:block;width:max-content}
+.u>.h{display:block;width:0}
+.c{display:block;width:fit-content;max-width:100%;color:var(--c);border-radius:.18em;padding:0 .14em;margin-left:-.14em}
+.u .c{width:max-content;max-width:none;margin-right:-100vw;position:relative;white-space:nowrap}
+.u{white-space:nowrap}
+.flow{display:flex;flex-wrap:wrap;gap:0 .3em}
+.flow .c{margin-left:-.14em;white-space:nowrap}
+.aft::before{content:'↳ ';font-weight:400;opacity:.75}
+.roll i{font-style:normal}
+/* 가라오케: 노란색이 왼쪽에서 오른쪽으로 끊김 없이 차오른다. --f는 그 글자가 찬 비율 */
+.at .ly,.at>.read{--on:#ffd84d;--off:#fff}
+.at>.read{--off:#c4b5ff}
+.at .c.live{--on:#0b0a10;--off:#0b0a1073}
+.at .ly i,.at>.read i,.at .c.live i{color:transparent;background:linear-gradient(90deg,var(--on) var(--f,0%),var(--off) var(--f,0%));-webkit-background-clip:text;background-clip:text}
+.at .c:not(.live) i{color:inherit;background:none}
+.cut{font-weight:400;opacity:.5;margin:0 .06em}
+.gap{display:block;color:#b9b3cc}.roll .at .gap{color:#fff}
+.gap+.flow .c{white-space:normal}
+.solo .c{margin-left:0;padding:.05em .2em}
+.ly{color:#e6e2f2}
+.roll .ly.live{color:#fff}
+.roll .c.live{background:var(--c);color:#0b0a10}
+.read{display:block;font-size:.55em;line-height:1.4;font-weight:700;color:#c4b5ff}
+.c.live .read{color:#3b1f52}
+#stage{position:sticky;top:0;z-index:2}
+#stage.big{position:fixed;inset:0;height:auto;z-index:9}
+#stage.big .roll button{font-size:clamp(22px,6vmin,48px)}#stage.big .roll .at{font-size:clamp(32px,10vmin,96px)}
+[hidden]{display:none!important}
+@media(max-height:480px){#count{--n:36vh}#count div{font-size:26px;padding:3px 14px}#cue{height:52px}#num{width:42px;height:42px;font-size:15px}#cue.soon #num{font-size:30px}#ready{font-size:22px}#stage{height:100vh;min-height:0}#info{padding:2px 16px}.roll button,#stage.big .roll button{font-size:18px;padding:4px 16px}.roll button.at,#stage.big .roll .at{font-size:30px}}
+#bar{height:6px;background:#24212e}#bar i{display:block;height:100%;width:0;background:var(--c)}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
+#play{background:#fff;color:#0b0a10;font-weight:700;flex:1 1 130px}
+main{padding:4px 16px 48px;max-width:900px;margin:auto}
+p{color:var(--dim);max-width:62ch}
+ol{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+li button{flex:1;display:flex;align-items:baseline;gap:14px;background:none;text-align:left;padding:10px 6px;border-radius:0;font-size:20px;font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+li time{font-size:15px;font-weight:400;color:var(--dim);width:4.8em;flex:none;font-variant-numeric:tabular-nums}
+li.on{background:#24212e}
+li .txt{flex:1}
+li a{padding:11px 8px;font-size:15px;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){#count span{animation:none}.roll{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>큰 글씨 응원법</h1><nav id="tabs" aria-label="곡 선택"></nav></header>
+<section id="stage"><div id="info"><span id="song"></span><span id="clock"></span><button id="small" hidden>작게</button></div><div class="view"><div class="roll" id="roll"></div><div id="count" aria-hidden="true"></div></div><div id="cue"><b id="num"></b><span id="ready"></span></div></section>
+<div id="bar"><i></i></div>
+<div id="ctl">
+<button id="play">노래 시작</button>
+<button id="back">0.5초 늦게</button>
+<button id="fwd">0.5초 빨리</button>
+<button id="reset">처음으로</button>
+<button id="full">크게 보기</button>
+</div>
+<main>
+<ol id="list"></ol>
+</main>
+<script src="timelines-embed.js"></script>
+<script>
+{
+// 멤버와 같이 부르는 부분. 내장 목록에는 가사 대신 무엇을 하는지만 적는다
+const isSing=w=>w.startsWith('같이 · ');
+// start: 원본 영상에서 음악이 시작하는 시점(초).
+// [시작(초), 구호, 표시 시간(초, 생략 시 2.5)]
+const songs=[
+{id:'fromis9',start:4.5,tab:'하얀 그리움',name:'fromis_9 · 하얀 그리움',yt:'PZ6pgmAA2iA',cues:[
+[3,'함성!',5],[18,'프로미스나인',2],[33,'같이 · 끝말 4글자',1.7],[48.5,'Woo',1],[51.5,'응',.8],[55.5,'같이 · 한 글자씩 끊어서 4글자',1.2],[61,'같이 · 끝말 4글자',1.8],[63,'같이 · 끝말 4글자',1.7],[71.5,'같이 · 끝말 3글자',1],[79,'같이 · 끝말 3글자',1],[113,'Yeah',1],[115,'Yeah',1],[117.5,'하얀 그리움',1.5],[123,'같이 · 끝말 4글자',1.4],[124.5,'같이 · 끝말 4글자',2],[133,'같이 · 끝말 3글자',1],[141,'같이 · 끝말 3글자',1],[150,'Oh',2],[153.5,'Oh',2],[157.5,'Oh',1.7],[164.2,'송하영',1],[165.2,'박지원',.8],[166,'이채영',1],[168,'이나경',.7],[168.7,'백지헌',1],[169.7,'프로미스나인',2],[181,'함성!',2.5]]},
+{id:'aespa',start:29.5,gaps:[[29.5,31.4,'전주'],[170.8,183,'후주']],tab:'KISS N TELL',name:'aespa · KISS N TELL',yt:'wbJtNN2Lcf8',cues:[
+[29.8,'aespa! / KISS / N / TELL!',1.7],[34.5,'같이 · 영어 두 단어',1.5],[38.3,'같이 · 영어 한 단어',1.5],[42,'같이 · 영어 두 단어',1.5],[47.3,'같이 · 후렴 Dee~ 부분',5],[55,'같이 · 후렴 Dee~ 부분',5],[84,'같이 · 일본어 짧은 끝말',1],[88.5,'같이 · 영어 두 단어',1.5],[92,'같이 · 영어 한 단어',.8],[96,'같이 · 영어 두 단어',1.3],[101,'같이 · 후렴 Dee~ 부분',5],[109,'같이 · 후렴 Dee~ 부분',4.5],[131,'같이 · 영어 한 문장',2.7],[143.5,'같이 · 영어 두 단어',1.5],[147.3,'같이 · 영어 한 단어',1.4],[151,'같이 · 영어 두 단어',1.3],[156,'같이 · 후렴 Dee~ 부분',5],[164,'같이 · 후렴 Dee~ 부분',4.5],[171.3,'함성!',2.4],[173.8,'aespa!',1.4],[176.2,'KISS / N / TELL!',2.4],[181.2,'aespa!',1.4]]},
+{id:'bestie',start:1.4,gaps:[[1.4,5.5,'전주'],[10.8,19.2,'전주']],after:['야'],tab:'연애의 조건',name:'BESTie · 연애의 조건',yt:'tdN24ygdok8',cues:[
+[11,'베스티 베스티',2],[13,'베스티 베스티',2],[15,'베스티 베스티',1.8],[17,'베.스.티.짱',2.5],[22,'같이 · 끝말 3글자',1.7],[53,'같이 · 끝말 2글자',1.7],[58,'야',1.7],[60,'야',1.8],[62,'Hey',1.7],[68,'같이 · 끝말 2글자',1.7],[74,'야',1.5],[76,'야',1.2],[78,'Hey',1.2],[82,'뚜루뚜',1.8],[84,'뚜뚜',1.8],[86,'뚜루뚜',1.8],[90,'뚜루뚜',1.8],[92,'뚜뚜',1.8],[94,'뚜루뚜',1.2],[131,'같이 · 끝말 2글자',1.7],[136,'야',1.7],[138,'야',1.7],[140,'Hey',1.7],[146,'같이 · 끝말 2글자',1.7],[152,'야',1.3],[154,'야',1.3],[156,'Hey',1.2],[175.5,'뚜루뚜',1.5],[177,'뚜뚜',2.3],[179.5,'뚜루뚜',1.5],[183,'뚜루뚜',1.9],[185,'뚜뚜',1.9],[187,'뚜루뚜',1.8]]},
+{id:'yena',start:13,after:['캐치캐치'],tab:'캐치 캐치',name:'YENA · 캐치 캐치',yt:'vYhQQViNVuY',cues:[
+[16.3,'최예나!',.6],[20,'캐치 캐치!',1],[21,'DA (줄 끝마다)',4.8],[28,'DA (줄 끝마다)',6.8],[48.7,'Oh oh',3],[52,'Oh oh',3.5],[55.8,'Oh oh',4],[75,'Catch catch',1.8],[77,'DA (줄 끝마다)',4.8],[84,'DA (줄 끝마다)',6.7],[91,'함성!',3],[103.5,'네!',1.3],[110.7,'Oh oh',4],[115,'Oh oh',2.8],[118,'Oh oh',3.8],[137.5,'Catch catch',1.4],[139,'DA (줄 끝마다)',5.8],[146,'DA (줄 끝마다)',6.8],[160,'함성!',4.8],[174.5,'Catch catch',1.4],[176,'DA (줄 끝마다)',4.8],[183,'DA (줄 끝마다)',7.8],[191,'함성!',3]]},
+{id:'illit',start:51,gaps:[[51,64.5,'전주'],[134,141.7,'간주'],[182,193.7,'간주']],tab:'체포하겠어',name:'ILLIT · 체포하겠어',yt:'89Hb35BWzRw',cues:[
+[51.3,'호루라기 삑– 삑– 삑– 삑–',6],[57.6,'호루라기 삑– 삑– 삑– 삑–',6.6],[67.8,'ILLIT',1],[69.7,'호루라기 삑 삑',1.2],[74.6,'ILLIT',1.2],[76.6,'호루라기 삑 삑',1.2],[103.6,'윤아 민주 모카 원희 이로하 아일릿!',3.2],[110.6,'ILLIT',1.2],[112.5,'호루라기 삑 삑',1.3],[117.3,'ILLIT',1],[119,'호루라기 삑 삑',1],[120.2,'호루라기 삐– 삑 삑삑',3],[123.7,'호루라기 삐– 삑 삑삑',3],[127,'호루라기 삐– 삑 삑삑',2.8],[130.2,'호루라기 삐– 삑 삑삑',3],[146,'같이 · 끝말 5글자',2],[152.6,'같이 · 끝말 5글자',2],[171.5,'ILLIT',1.2],[173.4,'호루라기 삑 삑',1.3],[178,'ILLIT',1],[180,'호루라기 삑 삑',1.3],[187.8,'윤아 민주 모카 원희 이로하 아일릿',4.6],[192.6,'체포하겠어!',1.4],[197.7,'ILLIT',1],[199.5,'호루라기 삑 삑',1.3],[204.5,'ILLIT',1.2],[206.4,'호루라기 삑 삑',1.3],[207.8,'ILLIT ILLIT',2.8],[210.8,'ILLIT ILLIT',2.8],[213.8,'ILLIT ILLIT',2.8],[216.8,'ILLIT ILLIT',3.4]]}
+];
+const $=i=>document.getElementById(i),stage=$('stage');
+let lines=[],items=[],groups=[],at=-1,cur,pos=0,from=0,run=false,shown,lock;
+const t=()=>run?pos+(performance.now()-from)/1000:pos;
+const set=v=>{pos=Math.max(0,v);from=performance.now();shown=null;draw()};
+const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const mmFull=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
+const defaultTl=id=>window.SOO_TIMELINES?.[id]||'';
+const tlFile={
+  fromis9:'lyrics/fromis9-하얀-그리움-타임라인.txt',
+  aespa:'lyrics/aespa-kiss-n-tell-타임라인.txt',
+  bestie:'lyrics/bestie-연애의-조건-타임라인.txt',
+  yena:'lyrics/yena-캐치-캐치-타임라인.txt',
+  illit:'lyrics/illit-체포하겠어-타임라인.txt',
+};
+const splitRead=w=>{const i=w.indexOf('〔');if(i<0)return{body:w,read:''};const j=w.indexOf('〕',i);return j<0?{body:w,read:''}:{body:w.slice(0,i).trim(),read:w.slice(i+1,j).trim()}};
+const parseRow=l=>{
+  let t=null,rest=l;
+  const tm=l.match(/^(\d+):(\d+(?:\.\d+)?)\s+(.*)$/);
+  if(tm){t=tm[1]*60+ +tm[2];rest=tm[3]}
+  let kind='lyric',w=rest;
+  const k=rest.match(/^(응원|가사|따라)\s*[|｜]\s*(.*)$/);
+  if(k){kind=k[1]==='응원'?'fan':k[1]==='따라'?'sing':'lyric';w=k[2].trim()}
+  else{const m=rest.match(/^\[?(\d+):(\d+(?:\.\d+)?)\]?\s*(.*)$/);if(m){t=m[1]*60+ +m[2];w=m[3]}}
+  return {t,kind,w};
+};
+const parse=x=>x.split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#')).map(parseRow);
+const esc=x=>x.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+// 긴 줄을 9자 이내 구절로 나눈다. 단어는 자르지 않고, 꾸미는 말과 꾸밈받는 말은 되도록 붙여 둔다
+const wide=x=>[...x.replace(/[^\p{L}\p{N}]/gu,'')].reduce((n,c)=>n+(/[a-z0-9]/i.test(c)?.62:1),0);
+const jong=w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172?c%28:-1};
+const tie=(a,b)=>{ // a와 b 사이를 끊을 때의 어색함
+  const w=a.replace(/[^\p{L}\p{N}'’]/gu,''),n=b.replace(/[^\p{L}\p{N}'’]/gu,'');
+  if(/[,!?~]$/.test(a)||/^\(/.test(b)||/\)$/.test(a))return -2;
+  if(/^(거|것|게|걸|건|수|때|만큼|정도|척|적|줄)/.test(n)||/^(있|없|않|싶|봐|줘|해$|해요|하는)/.test(n))return 6;
+  if(n==='종일')return 6;
+  if(/^(그런|이런|저런)$/.test(n))return 1;
+  if(/^(난|넌|전|그댄|날엔|땐)$/.test(w)||/(에|에서|날|때)(ㄴ|엔|는)$/.test(w))return /[엔땐]$/.test(w)?0:2.5;
+  if(/^(내가|네가|니가|제가)$/.test(w))return 3;
+  if(/^[a-z]/i.test(w))return /^(a|an|the|my|your|to|i|i'm|we|can't|don't|just|be|n|and|gonna|wanna|is|are|you're|say|kiss|girls|secret|crime|under|please|cause|come)$/i.test(w)?5:/^[a-z]/i.test(n)?1.5:0;
+  if(/^(너무|더|안|못|잘|막|참|꼭|딱|또|그냥|살짝|조금|조금만|많이|완전|정말|별로|혹시|우리|이|그|저|내|네|제|뭐가|뭘|한|온|큰|둘|나만|나밖에|다|얼마나)$/.test(w))return 4;
+  if(/(은|는)$/.test(w))return w.length>1&&/(하|없|있|같|리|르|보|모르|못하|기)(은|는)$/.test(w)?4:1;
+  if(/(을|를)$/.test(w))return 3.2;
+  if(/던$/.test(w))return 2;
+  if(/(며|면서|해요|겨|네|니|죠)$/.test(w))return -.5;
+  if(/(이|가|에|서|도|고|면|게|데|로|와|과|요|죠|지)$/.test(w))return 0;
+  const j=jong(w);if(j===4||j===8)return 3.5;
+  return w.length<2?3:1;
+};
+function phrases(text,max=9){
+  const w=text.split(/\s+/).filter(Boolean),n=w.length;
+  if(wide(text)<=max||n<2)return [w.length];
+  const best=[0],from=[0];
+  for(let i=1;i<=n;i++){best[i]=1e9;for(let j=i-1;j>=0;j--){
+    const len=wide(w.slice(j,i).join(''));if(len>max&&i-j>1)break;
+    const c=best[j]+2+((max-len)/max)**2*4+(len<3&&n>1?5:0)+(j?tie(w[j-1],w[j]):0);
+    if(c<best[i]){best[i]=c;from[i]=j}}}
+  const out=[];for(let i=n;i>0;i=from[i])out.unshift(i-from[i]);return out;
+}
+const cut=(w,ns)=>{let k=0;return ns.map(n=>w.slice(k,k+=n).join(' '))};
+// 가사 한 줄을 구절별 항목으로 바꾼다. 시각은 글자 수에 비례해 나누고, 한글 발음도 같은 자리에서 나눈다
+// 가사 줄 안의 일부를 함께 외치는 줄인지. 이런 줄은 그 가사가 끝나는 시각으로 보지 않는다
+const inside=(o,m)=>o.kind==='sing'&&m.kind==='lyric'&&bare(splitRead(m.w).body).includes(bare(splitRead(o.w).body));
+function expand(m,i,all){
+  if(m.kind==='fan'||isSing(m.w))return [m];
+  const cutUp=m.w.includes(' / ');
+  const p=splitRead(m.w),w=(p.body||m.w).split(/\s+/).filter(Boolean),ns=phrases(w.join(' '));
+  const parts=cut(w,ns),ws=parts.map(x=>Math.max(1,wide(x))),sum=ws.reduce((a,b)=>a+b,0);
+  const next=all.slice(i+1).find(o=>o.kind!=='fan'&&o.t>m.t&&!inside(o,m)),len=Math.min((next?.t??m.t+6)-m.t,Math.max(2.5,Math.min(8,sum*.45)));
+  if(ns.length<2||cutUp)return [{...m,dur:len}];
+  let rs=parts.map(()=>'');
+  if(p.read){const r=p.read.split(/\s+/);
+    if(r.length===w.length)rs=cut(r,ns);
+    else{const tot=wide(r.join(''));let a=0,acc=0,goal=0;rs=ws.map((x,k)=>{goal+=x/sum*tot;let b=a;while(b<r.length-(ws.length-1-k)&&(k===ws.length-1||b===a||acc+wide(r[b])/2<=goal))acc+=wide(r[b++]);const o=r.slice(a,b).join(' ');a=b;return o})}
+    rs=rs.map(x=>x.replace(/,$/,''))}
+  let acc=0;return parts.map((x,k)=>{const o={...m,t:m.t+len*acc/sum,w:x+(rs[k]?` 〔${rs[k]}〕`:''),line:m,dur:len*ws[k]/sum};acc+=ws[k];return o});
+}
+// 가사 한 구절과 그 구절을 부르는 동안 나오는 구호를 한 덩어리로 묶는다. 겹치는 가사가 없는 구호는 혼자 한 덩어리
+const bare=x=>x.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+function group(){
+  groups=[];
+  const ls=items.filter(m=>m.kind==='lyric');
+  // 곡마다 한 글자를 부르는 데 걸리는 시간을 어림해, 구호가 구절 중간인지 끝난 뒤인지 가른다
+  const v=ls.slice(1).map((l,i)=>(l.t-ls[i].t)/Math.max(1,wide(splitRead(ls[i].w).body))).sort((a,b)=>a-b);
+  const rate=Math.max(.2,Math.min(.45,(v[v.length>>1]||.35)*.8));
+  const G=new Map(ls.map(l=>[l,{t:l.t,ly:l,fans:[]}]));
+  // 가수가 부르지 않는 구간(gaps)은 "(간주 중)" 한 덩어리로 두고, 그동안 외치는 구호를 안에 모은다
+  const gaps=(cur.gaps||[]).map(([a,b,name])=>({t:a,end:b,gap:name,ly:null,fans:[]})),wait=[...gaps];
+  for(const m of items){
+    while(wait.length&&wait[0].t<=m.t)groups.push(wait.shift());
+    if(m.kind==='lyric'){groups.push(G.get(m));continue}
+    const rest=gaps.find(q=>m.t>=q.t&&m.t<q.end);
+    if(rest){rest.fans.push({m,at:0});continue}
+    const n=ls.findIndex(l=>l.t>m.t),next=ls[n],prev=n<0?ls[ls.length-1]:ls[n-1],last=groups[groups.length-1];
+    const body=splitRead(m.w).body,fit=prev&&last===G.get(prev);
+    // 다음 구절 직전에 시작해 연달아 이어지는 구호(이름 부르기)는 다음 구절에 묶고, 나머지는 앞 구절에 대답하는 구호로 본다
+    const lead=next&&next.t-m.t<=.8&&items.filter(o=>o.kind==='fan'&&o.t>m.t&&o.t-m.t<2).length>1;
+    if(fit){
+      const text=splitRead(prev.w).body,len=Math.min((next?.t??1e9)-prev.t,m.kind==='fan'?Math.max(2.5,Math.min(8,bare(text).replace(/[a-z]{3}/g,'x').length*.45)):Math.max(2.2,Math.min(4.5,bare(text).length*.26)));
+      const hit=bare(body).length&&bare(text).lastIndexOf(bare(body)),before=last.fans[last.fans.length-1];
+      const same=hit>=0&&bare(body).length>0&&m.t-prev.t<8;
+      if(same||(m.t<prev.t+len&&!lead)||(m.kind==='fan'&&!lead&&next&&next.t-m.t<=.8&&m.t-prev.t<6)||(before&&m.kind==='fan'&&m.t-before.m.t<1.3)){
+        m.d=Math.min(m.d,2.5);
+        // 가사에 없는 말(이름, 인사, 추임새)은 구절 첫머리만 아니면 구절에 이어서 외치는 구호로 본다
+        const answer=/\?$/.test(text)||hit<0&&m.t-prev.t>=.3*Math.min((next?.t??1e9)-prev.t,wide(text)*.45);
+        last.fans.push({m,late:m.kind==='sing'&&same?-9:answer?9:m.t-prev.t-wide(text)*rate+.1,at:same?hit:Math.min(.999,(m.t-prev.t)/len)*bare(text).length});continue}
+    }
+    if(lead||(!fit&&next&&next.t-m.t<=.8)){const g=G.get(next);g.fans.push({m,at:0});g.t=Math.min(g.t,m.t);m.d=Math.min(m.d,2.5);continue}
+    groups.push({t:m.t,ly:null,fans:[{m,at:0}]});
+  }
+  // 같은 구호가 반복되면 곡 안에서 같은 방식으로 보이게 가운데값으로 정한다
+  const by={};
+  for(const g of groups)for(const f of g.fans)if(f.late!=null)(by[bare(splitRead(f.m.w).body)]??=[]).push(f);
+  // 곡의 after에 적은 구호는 추정과 관계없이 이어서 외치는 구호로 둔다
+  for(const [k,fs] of Object.entries(by)){const d=fs.map(f=>f.late).sort((a,b)=>a-b);if(cur.after?.includes(k)||d[d.length>>1]>=0)for(const f of fs){f.aft=true;f.at=1e9}}
+}
+// 글자마다 부르기 시작하는 자리(0~1)를 달아 둔다. 한글은 한 음절, 한자와 영어는 읽는 길이를 어림한다
+// 챈트 안의 /는 끊어 읽는 자리다
+const slash=h=>h.replace(/ \/ /g,' <b class="cut">/</b> ');
+const beat=c=>c==='/'?.5:/[가-힣]/.test(c)?1:/[ゃゅょャュョっッー]/.test(c)?.3:/[ぁ-ヿ]/.test(c)?.7:/[一-鿿]/.test(c)?1.5:/[a-z0-9]/i.test(c)?.4:0;
+const marks=(text,m)=>{const all=[...text].reduce((n,c)=>n+beat(c),0)||1;let c=0;return w=>m.dur?[...w].map(x=>{if(x===' ')return x;const p=c/all;c+=beat(x);if(x==='/')return '<b class="cut">/</b>';return `<i data-p="${p.toFixed(4)}" data-e="${(c/all).toFixed(4)}">${esc(x)}</i>`}).join(''):slash(esc(w))};
+const chant=(m,aft)=>{const p=splitRead(m.w);return `<span class="c${aft?' aft':''}" data-k="${items.indexOf(m)}">${marks(p.body||m.w,m)(p.body||m.w)}${p.read?`<span class="read">${marks(p.read,m)(p.read)}</span>`:''}</span>`};
+function block(g){
+  if(g.gap)return `<span class="gap">(${g.gap} 중)</span>${g.fans.length?`<span class="flow">${g.fans.map(f=>chant(f.m)).join('')}</span>`:''}`;
+  if(!g.ly)return g.fans.map(f=>chant(f.m)).join('');
+  const p=splitRead(g.ly.w),words=(p.body||g.ly.w).split(/\s+/),under=words.map(()=>[]);
+  // 구호가 셋 이상 이어지면 단어에 맞추지 않고 외치는 순서대로 왼쪽부터 나열한다
+  const flow=g.fans.length>2;
+  if(!flow)for(const f of g.fans){let c=0,w=0;while(w<words.length-1&&c+bare(words[w]).length<=f.at)c+=bare(words[w++]).length;under[w].push(f)}
+  const mark=marks(words.join(' '),g.ly);
+  return `<span class="ly" data-k="${items.indexOf(g.ly)}">${words.map((w,i)=>under[i].length?`<span class="u"><span class="w">${mark(w)}</span><span class="h">${under[i].map(f=>chant(f.m,f.aft)).join('')}</span></span>`:mark(w)).join(' ')}</span>${flow?`<span class="flow">${g.fans.map(f=>chant(f.m)).join('')}</span>`:''}${p.read?`<span class="read" data-k="${items.indexOf(g.ly)}">${marks(p.read,g.ly)(p.read)}</span>`:''}`;
+}
+// lyrics/*-타임라인.txt(또는 timelines-embed.js)가 있으면 가사 전체를 쓰고, 없을 때만 짧은 구호 목록을 쓴다.
+function build(){
+  const mine=lines.filter(l=>l.t!=null).map(l=>({t:l.t,w:l.w,kind:l.kind||'lyric'}));
+  const full=mine.length>5&&(mine.some(l=>l.kind==='lyric')||mine.some(l=>l.kind==='sing'));
+  const own=full?[]:cur.cues.map(([a,w,d])=>({t:a,w,d,kind:isSing(w)?'sing':'fan'}));
+  items=[...own,...mine].sort((a,b)=>a.t-b.t).flatMap(expand);
+  // 구호가 같은 줄의 바로 다음 구절과 같은 말이면, 그 구절이 구호보다 늦지 않게 당긴다
+  for(const f of items)if(f.kind!=='lyric'){const k=bare(splitRead(f.w).body),n=items.find(o=>o.line&&o.kind==='lyric'&&o.t>f.t&&o.t-f.t<1.5&&k&&bare(splitRead(o.w).body).includes(k)),b=n&&items.filter(o=>o.line===n.line&&o.t<n.t).pop();if(b&&b.t<f.t-.2)n.t=f.t-.1}
+  items.sort((a,b)=>a.t-b.t);
+  items.forEach((m,i)=>{
+    const next=items.slice(i+1).find(o=>(o.kind==='lyric')===(m.kind==='lyric'));
+    const gap=(next?.t??m.t+6)-m.t;
+    const min=m.kind==='fan'?0.7:m.kind==='sing'?1.4:2;
+    m.d=Math.max(min,Math.min(m.kind==='lyric'?5:8,gap));
+  });
+  // 다음 구절이 시작하기 전에 마지막 글자까지 채워지게 한다
+  items.forEach((m,i)=>{if(m.dur){const n=items.slice(i+1).find(o=>o.dur&&o.t>m.t&&!inside(o,m));m.len=Math.min(m.dur,n?n.t-m.t:9)*.95}});
+  group();sungAt=-1;
+  $('roll').innerHTML=groups.map((g,i)=>`<button data-g="${i}" class="${g.ly?'':'solo'}">${block(g)}</button>`).join('');
+  $('list').innerHTML=groups.map((g,i)=>`<li><button data-g="${i}"><time>${mmFull(Math.max(0,g.t-cur.start))}</time><span class="txt">${block(g)}</span></button><a href="https://www.youtube.com/watch?v=${cur.yt}&t=${Math.max(0,Math.floor(g.t)-3)}s" target="_blank" rel="noopener">영상</a></li>`).join('');
+  fit($('list'));shown=cued=null;
+}
+const total=()=>{const l=items[items.length-1];return l.t+l.d};
+async function go(on){pos=t();from=performance.now();run=on;$('play').textContent=on?'멈춤':pos>cur.start+.01?'계속':'노래 시작';
+  try{if(on)lock=await navigator.wakeLock.request('screen');else lock?.release()}catch{}}
+// 구호가 화면 밖으로 나가면 왼쪽으로 당기고, 앞 구호와 겹치면 오른쪽이나 아랫줄로 옮긴다
+function fit(root){for(const b of root.children){const cs=b.querySelectorAll('.u .c');if(!cs.length)continue;
+  const box=b.querySelector('.ly').getBoundingClientRect(),L=box.left,R=(b.querySelector('.txt')||b).getBoundingClientRect().right-(b.querySelector('.txt')?0:16),done=[];
+  for(const c of cs){c.style.cssText='';let q=c.getBoundingClientRect();
+    if(q.width>R-L){c.style.whiteSpace='normal';c.style.width=R-L+'px';q=c.getBoundingClientRect()}
+    // 구절이 끝난 뒤 외치는 구호는 가사 끝 오른쪽에서 시작한다
+    const end=c.classList.contains('aft')?c.closest('.u').querySelector('.w').getBoundingClientRect().right+6-q.left:0;
+    let dx=Math.min(end,R-q.right),down=0;c.style.left=dx+'px';
+    for(let n=0;n<12;n++){q=c.getBoundingClientRect();
+      const hit=done.map(e=>e.getBoundingClientRect()).find(o=>q.top<o.bottom-2&&q.bottom>o.top+2&&q.left<o.right+8&&q.right>o.left-8);
+      if(!hit)break;
+      const move=hit.right+8-q.left;
+      if(q.right+move<=R&&move<q.width){dx+=move;c.style.left=dx+'px'}else{down+=Math.max(2,hit.bottom-q.top);c.style.marginTop=down+'px'}}
+    done.push(c)}}}
+function center(){fit($('roll'));const e=$('roll').children[Math.max(0,at)];if(!e)return;const h=$('roll').parentNode.clientHeight;
+  $('roll').style.transform=`translateY(${Math.max(h/2-e.offsetHeight/2,h*.1)-e.offsetTop}px)`}
+// 다음 구호와 남은 시간. 1.5초 안에 이어지는 구호는 셋까지 함께 미리 보여준다
+let cued;
+function cue(x,n){
+  const left=n?Math.ceil(n.t-x):0,soon=!!n&&left<=3,key=n?items.indexOf(n)+'|'+left+run:'';
+  if(key===cued)return;cued=key;
+  $('cue').className=n?soon?'soon':'':'none';
+  if(!n){$('count').innerHTML='';return}
+  const set=[n];for(const m of items)if(m.kind!=='lyric'&&m!==n&&m.t>=n.t&&set.length<3&&m.t-set[set.length-1].t<1.5)set.push(m);
+  const read=splitRead(n.w).read,html=set.map(m=>slash(esc(splitRead(m.w).body||m.w))).join(' ')+(read?`<small>${slash(esc(set.map(m=>splitRead(m.w).read).join(' ')))}</small>`:'');
+  // 멈춰 있을 때는 가운데 숫자와 구호를 띄우지 않는다
+  $('count').innerHTML=soon&&run?`<span>${left}</span><div${set.reduce((a,m)=>a+splitRead(m.w).body.length,0)>18?' class="long"':''}>${html}</div>`:'';
+  $('num').textContent=soon?left:left+'초';
+  $('ready').classList.toggle('dense',!!read);
+  $('ready').innerHTML=html;
+}
+// 지금 구절에서 부른 자리까지 색을 채운다
+let sungAt=-1;
+function sing(x){
+  const R=$('roll').children;
+  if(sungAt!==at){R[sungAt]?.querySelectorAll('i').forEach(e=>e.style.removeProperty('--f'));sungAt=at}
+  R[at]?.querySelectorAll('i').forEach(e=>{const m=items[e.closest('[data-k]').dataset.k],a=+e.dataset.p,b=+e.dataset.e,q=(x-m.t)/m.len;
+    const f=q>=b&&q>=a&&q>0?100:q<=a?0:(q-a)/(b-a)*100,v=f.toFixed(1)+'%';
+    if(e.style.getPropertyValue('--f')!==v)e.style.setProperty('--f',v)});
+}
+const flow=()=>{if(run)sing(t());requestAnimationFrame(flow)};
+function draw(){
+  if(!items.length)return;
+  const x=t(),on=m=>x>=m.t&&x<m.t+m.d;
+  at=groups.findLastIndex(q=>q.t<=x);
+  const n=items.find(m=>m.kind!=='lyric'&&m.t>x);
+  $('clock').textContent=mm(Math.max(0,x-cur.start));
+  cue(x,n);sing(x);
+  const span=total()-cur.start;
+  document.querySelector('#bar i').style.width=Math.max(0,Math.min(100,(x-cur.start)/span*100))+'%';
+  const live=items.flatMap((m,i)=>on(m)?[i]:[]),k=at+'|'+live;
+  if(k!==shown){shown=k;
+    [...$('roll').children].forEach((e,i)=>{e.classList.toggle('at',i===at);e.classList.toggle('near',Math.abs(i-at)===1)});
+    $('roll').querySelectorAll('[data-k]').forEach(e=>e.classList.toggle('live',live.includes(+e.dataset.k)));
+    [...$('list').children].forEach((l,i)=>l.classList.toggle('on',i===at));
+    center()}
+  if(run&&x>total()+3)go(false);
+}
+async function pick(s){
+  cur=s;go(false);
+  let raw=defaultTl(s.id);
+  const url=tlFile[s.id];
+  if(url){try{const r=await fetch(url);if(r.ok)raw=await r.text()}catch{}}
+  if(cur!==s)return;
+  lines=parse(raw);
+  $('song').textContent=s.name;
+  [...$('tabs').children].forEach((b,k)=>b.setAttribute('aria-pressed',songs[k]===s));
+  build();set(s.start);$('play').textContent='노래 시작';
+}
+$('tabs').innerHTML=songs.map((s,k)=>`<button data-k="${k}">${s.tab}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){const s=songs[b.dataset.k];pick(s);try{location.hash=s.id}catch{}}};
+const jump=e=>{const b=e.target.closest('button');if(b){const c=e.target.closest('.c');set(c?items[c.dataset.k].t:groups[b.dataset.g].t);if(!run)go(true)}};
+$('list').onclick=jump;$('roll').onclick=jump;
+$('play').onclick=()=>{if(!run&&t()>total())set(cur.start);go(!run)};
+$('back').onclick=()=>set(t()-.5);
+$('fwd').onclick=()=>set(t()+.5);
+$('reset').onclick=()=>{set(cur.start);go(false)};
+const big=on=>{stage.classList.toggle('big',on);$('small').hidden=!on;center()};
+$('full').onclick=()=>big(true);$('small').onclick=()=>big(false);
+const route=()=>{const s=songs.find(s=>'#'+s.id===location.hash)||songs[0];if(s!==cur)pick(s)};
+addEventListener('hashchange',route);
+addEventListener('resize',()=>{fit($('list'));center()});
+document.fonts?.ready.then(()=>{fit($('list'));center()});
+route();
+setInterval(draw,50);
+flow();
+}
+</script>
+</body>
+</html>

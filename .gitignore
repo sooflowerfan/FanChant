@@ -1,0 +1,3 @@
+# 가사 전문이 든 파일은 공개 저장소에 올리지 않는다
+lyrics/*.txt
+timelines-embed.js
