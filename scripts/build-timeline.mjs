@@ -8,7 +8,7 @@ const S = '따라 부르기';
 
 const songs = {
   fromis9: [
-    [3, '함성!', 5], [18, '치로미스나인', 2], [33, S, 1.7], [48.5, 'Woo', 1], [51.5, '응', 0.8],
+    [18, '치로미스나인', 2], [33, S, 1.7], [48.5, 'Woo', 1], [51.5, '응', 0.8],
     [55.5, S, 1.2], [61, S, 1.8], [63, S, 1.7], [71.5, S, 1], [79, S, 1],
     [113, 'Yeah', 1], [115, 'Yeah', 1], [117.5, '하얀 그리움', 1.5], [123, S, 1.4], [124.5, S, 2],
     [133, S, 1], [141, S, 1], [150, 'Oh', 2], [153.5, 'Oh', 2], [157.5, 'Oh', 1.7],
@@ -39,7 +39,7 @@ const songs = {
     [174.5, 'Catch catch', 1.4], [176, 'DA (줄 끝마다)', 4.8], [183, 'DA (줄 끝마다)', 7.8], [191, '함성!', 3],
   ],
   illit: [
-    [51.3, '호루라기 삑– 삑– 삑– 삑–', 6], [57.6, '호루라기 삑– 삑– 삑– 삑–', 6.6], [67.8, '치일릿', 1], [69.7, '예 예', 1.2],
+    [67.8, '치일릿', 1], [69.7, '예 예', 1.2],
     [74.6, '치일릿', 1.2], [76.6, '예 예', 1.2], [103.6, '마지 텐시 수련 꽁주 백이로 치일릿!', 3.2],
     [110.6, '치일릿', 1.2], [112.5, '예 예', 1.3], [117.3, '치일릿', 1], [119, '예 예', 1],
     [120.2, '치즈여고', 3], [123.7, '치즈여고', 3], [127, '치즈여고', 2.8],
@@ -89,7 +89,6 @@ function fanMatch(line, cueText) {
   if (line.includes('함성') && cueText.includes('함성')) return true;
   if (line.includes('치스티') && cueText.includes('치스티')) return true;
   if (line.includes('치일릿') && cueText.includes('치일릿')) return true;
-  if (line.includes('호루라기') && cueText.includes('호루라기')) return true;
   if (line.includes('Catch') && cueText.includes('Catch')) return true;
   if (line === '야' && cueText === '야') return true;
   if (line === 'Hey' && cueText === 'Hey') return true;
