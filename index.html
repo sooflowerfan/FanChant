@@ -21,7 +21,10 @@ nav{display:flex;gap:5px} nav button{flex:1 1 0;max-width:170px;height:44px;padd
 nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 #stage{background:#17151f;height:min(60vh,calc(100vh - var(--ctl) - var(--head)));min-height:240px;display:flex;flex-direction:column}
 #info{display:flex;align-items:center;gap:12px;padding:8px 16px;font-weight:700;font-size:15px}
-#song{flex:1}#clock{font-variant-numeric:tabular-nums}
+#song{flex:1}#hint{flex:none;display:flex;justify-content:space-between;padding:0 16px 4px;color:var(--c);font-size:13px;line-height:20px;white-space:nowrap}
+#stage{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#nudge{position:absolute;left:16px;top:10px;z-index:3;padding:4px 14px;border-radius:10px;background:#fff;color:#0b0a10;font-weight:700;font-size:22px;opacity:0;transition:opacity .2s;pointer-events:none}#nudge.right{left:auto;right:16px}#nudge.on{opacity:1}#nudge.tip{font-size:16px}
+#clock{font-variant-numeric:tabular-nums}
 /* 다음에 외칠 구호. 3초 전부터 밝아지며 3 2 1을 센다 */
 #cue{flex:none;display:flex;align-items:center;gap:14px;height:76px;padding:0 16px;border-top:1px solid var(--line);color:var(--dim);font-weight:700}
 #num{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#24212e;font-variant-numeric:tabular-nums}
@@ -43,9 +46,9 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 .view::before,.view::after{content:'';position:absolute;left:0;right:0;height:14%;z-index:1;pointer-events:none}
 .view::before{top:0;background:linear-gradient(#17151f,rgba(23,21,31,0))}.view::after{bottom:0;background:linear-gradient(rgba(23,21,31,0),#17151f)}
 .roll{position:absolute;top:0;left:0;right:0;transition:transform .35s ease-out}
-.roll button{display:block;width:100%;min-height:0;background:none;border-radius:0;padding:10px 16px;text-align:left;font-weight:700;font-size:20px;font-size:clamp(19px,5.4vw,32px);line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;opacity:.4}
-.roll button.near{opacity:.7}
-.roll button.at{opacity:1;font-size:30px;font-size:clamp(28px,8vw,58px);background:#241f30}
+.roll .g{display:block;width:100%;min-height:0;background:none;border-radius:0;padding:10px 16px;text-align:left;font-weight:700;font-size:20px;font-size:clamp(19px,5.4vw,32px);line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;opacity:.4}
+.roll .g.near{opacity:.7}
+.roll .g.at{opacity:1;font-size:30px;font-size:clamp(28px,8vw,58px);background:#241f30}
 /* 구호는 겹치는 가사 단어 바로 밑에 붙는다. 줄이 넘어가도 단어와 함께 움직인다 */
 .u{display:inline-block;vertical-align:top}
 .u>.w{display:block;width:max-content}
@@ -77,19 +80,20 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 .roll .ly.live{color:#fff}
 .read{display:block;font-size:.55em;line-height:1.4;font-weight:700;color:#c4b5ff}
 #stage{position:-webkit-sticky;position:sticky;top:var(--head);z-index:2}
-#stage.big{position:fixed;top:0;left:0;right:0;bottom:var(--ctl);height:auto;z-index:9}
-#stage.big .roll button{font-size:22px;font-size:clamp(22px,6vmin,48px)}#stage.big .roll .at{font-size:38px;font-size:clamp(32px,10vmin,96px)}
+#stage.big{position:fixed;top:0;left:0;right:0;bottom:0;height:auto;z-index:11;padding-bottom:env(safe-area-inset-bottom,0px)}
+#exit{position:absolute;left:0;right:0;bottom:16px;z-index:3;margin:auto;width:max-content;padding:6px 16px;border-radius:10px;background:#fff;color:#0b0a10;font-weight:700;font-size:18px;opacity:0;transition:opacity .3s;pointer-events:none}#exit.on{opacity:1}
+#stage.big .roll .g{font-size:22px;font-size:clamp(22px,6vmin,48px)}#stage.big .roll .at{font-size:38px;font-size:clamp(32px,10vmin,96px)}
 [hidden]{display:none!important}
 /* 틈(gap)을 모르는 iOS 14.4 이하. aspect-ratio도 그 뒤에 들어와 구분에 쓴다 */
 @supports not (aspect-ratio:1){nav button+button{margin-left:5px}#num{margin-right:14px}.flow .c{margin-right:.3em}#ctl button+button{margin-left:6px}li time{margin-right:14px}}
 #oops{position:fixed;left:12px;right:12px;top:30%;z-index:99;padding:14px;border-radius:10px;background:#fff;color:#0b0a10;font-size:15px;word-break:break-all}
-@media(max-height:480px){#count{--n:36vh}#count div{font-size:26px;padding:3px 14px}#cue{height:52px}#num{width:42px;height:42px;font-size:15px}#cue.soon #num{font-size:30px}#ready{font-size:22px}:root{--head:46px;--ctl:calc(52px + env(safe-area-inset-bottom,0px))}header{padding:5px 8px}nav button{height:36px;min-height:0}#stage{position:relative;top:0;height:calc(100vh - var(--ctl) - var(--head));height:calc(100dvh - var(--ctl) - var(--head));min-height:0}#info{padding:2px 16px}.roll button,#stage.big .roll button{font-size:18px;padding:4px 16px}.roll button.at,#stage.big .roll .at{font-size:30px}}
+@media(max-height:480px){#count{--n:36vh}#count div{font-size:26px;padding:3px 14px}#cue{height:52px}#num{width:42px;height:42px;font-size:15px}#cue.soon #num{font-size:30px}#ready{font-size:22px}:root{--head:46px;--ctl:calc(52px + env(safe-area-inset-bottom,0px))}header{padding:5px 8px}nav button{height:36px;min-height:0}#stage{position:relative;top:0;height:calc(100vh - var(--ctl) - var(--head));height:calc(100dvh - var(--ctl) - var(--head));min-height:0}#info{padding:2px 16px}#hint{padding-bottom:0;line-height:17px}.roll .g,#stage.big .roll .g{font-size:18px;padding:4px 16px}.roll .g.at,#stage.big .roll .at{font-size:30px}}
 #bar{height:6px;background:#24212e}#bar i{display:block;height:100%;width:0;background:var(--c)}
-/* 조작 버튼은 스크롤해도, 크게 보기에서도 늘 화면 맨 아래에 있다 */
+/* 조작 버튼은 스크롤해도 늘 화면 맨 아래에 있다 */
 #ctl{position:fixed;left:0;right:0;bottom:0;z-index:10;height:var(--ctl);display:flex;justify-content:center;gap:6px;padding:8px 10px env(safe-area-inset-bottom,0px);background:var(--bg);border-top:1px solid var(--line)}
 #ctl button{flex:1 1 0;max-width:170px;height:44px;min-height:0;padding:0 4px;font-size:14px;line-height:1.15;word-break:keep-all}
 @media(max-height:480px){#ctl{padding-top:4px}}
-@media(max-width:350px){nav button{font-size:11px}#ctl{gap:4px;padding-left:6px;padding-right:6px}#ctl button{font-size:12px}}
+@media(max-width:350px){#hint{font-size:12px}nav button{font-size:11px}#ctl{gap:4px;padding-left:6px;padding-right:6px}#ctl button{font-size:12px}}
 #ctl #play{background:#fff;color:#0b0a10;font-weight:700;flex:1.7 1 0;font-size:16px;max-width:280px}
 main{overflow-x:hidden;padding:4px 16px 48px;max-width:900px;margin:auto}
 p{color:var(--dim);max-width:62ch}
@@ -105,12 +109,10 @@ li a{padding:11px 8px;font-size:15px;color:var(--dim)}
 </head>
 <body>
 <header><nav id="tabs" aria-label="곡 선택"></nav></header>
-<section id="stage"><div id="info"><span id="song"></span><span id="clock"></span></div><div class="view"><div class="roll" id="roll"></div><div id="count" aria-hidden="true"></div></div><div id="cue"><b id="num"></b><span id="ready"></span></div></section>
+<section id="stage"><div id="info"><span id="song"></span><span id="clock"></span></div><div id="hint"><span>◀ 두 번 터치 −0.5초</span><span>두 번 터치 +0.5초 ▶</span></div><div class="view"><div class="roll" id="roll"></div><div id="count" aria-hidden="true"></div><div id="nudge" role="status"></div><div id="exit">아래로 밀면 나가기</div></div><div id="cue"><b id="num"></b><span id="ready"></span></div></section>
 <div id="bar"><i></i></div>
 <div id="ctl">
 <button id="play">노래 시작</button>
-<button id="back">0.5초 늦게</button>
-<button id="fwd">0.5초 빨리</button>
 <button id="reset">처음으로</button>
 <button id="full">크게 보기</button>
 </div>
@@ -359,7 +361,7 @@ function build(){
   for(const g of groups)g.end=Math.max(-1,...g.fans.map(f=>f.m.t+(f.m.hold||(/^함성/.test(f.m.w)?1:f.m.d))));
   // 붙잡아 둔 뒤 다음 가사가 0.4초도 안 보이고 지나가면 그 줄은 건너뛴다
   groups.forEach((g,i)=>{const a=groups[i+1],b=groups[i+2];if(a&&b&&!a.fans.length&&g.end>a.t&&b.t-g.end<.4&&b.t>g.end)g.end=b.t});
-  el('roll').innerHTML=groups.map((g,i)=>`<button data-g="${i}" class="${g.ly?'':'solo'}">${block(g)}</button>`).join('');
+  el('roll').innerHTML=groups.map((g,i)=>`<div class="g${g.ly?'':' solo'}">${block(g)}</div>`).join('');
   el('list').innerHTML=groups.map((g,i)=>`<li><button data-g="${i}"><time>${mmFull(Math.max(0,g.t-cur.start))}</time><span class="txt">${block(g)}</span></button><a href="https://www.youtube.com/watch?v=${cur.yt}&t=${Math.max(0,Math.floor(g.t)-3)}s" target="_blank" rel="noopener">영상</a></li>`).join('');
   fit(el('list'));shown=cued=null;
 }
@@ -450,13 +452,36 @@ async function pick(s){
 el('tabs').innerHTML=songs.map((s,k)=>`<button data-k="${k}">${s.tab}</button>`).join('');
 el('tabs').onclick=e=>{const b=e.target.closest('button');if(b){const s=songs[b.dataset.k];pick(s);scrollTo(0,0);try{location.hash=s.id}catch(e){}}};
 const jump=e=>{const b=e.target.closest('button');if(b){const c=e.target.closest('.c');set(c?items[c.dataset.k].t:groups[b.dataset.g].t);if(!run)go(true)}};
-el('list').onclick=jump;el('roll').onclick=jump;
+el('list').onclick=jump;
+// 가사창 왼쪽을 두 번 톡톡 누르면 0.5초 늦게, 오른쪽은 0.5초 빨리. 움직일 때마다 두 번씩 눌러야 하고, 연달아 하면 합계를 보여준다
+let moved=0,hush;
+const toast=(text,d,tip,ms)=>{const n=el('nudge'),c=(d>0?'right':'')+(tip?' tip':'');n.textContent=text;n.className='on '+c;
+  clearTimeout(hush);hush=setTimeout(()=>{n.className=c;moved=0},ms)};
+const nudge=d=>{set(t()+d);moved=moved*d>0?moved+d:d;toast((moved>0?'+':'−')+Math.abs(moved).toFixed(1)+'초',d,false,900)};
+// 한 번만 누르면 움직이지 않고, 두 번 눌러야 한다고 알려준다
+let tapAt=-1e9,tapSide=0,lone;
+stage.onclick=e=>{const d=e.clientX<innerWidth/2?-.5:.5,now=performance.now();
+  clearTimeout(lone);
+  if(d===tapSide&&now-tapAt<400){tapAt=-1e9;nudge(d)}
+  else{tapAt=now;tapSide=d;lone=setTimeout(()=>toast('두 번 누르면 '+(d>0?'+':'−')+'0.5초',d,true,1500),400)}};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')nudge(e.key==='ArrowLeft'?-.5:.5)});
 el('play').onclick=()=>{if(!run&&t()>total())set(cur.start);go(!run)};
-el('back').onclick=()=>set(t()-.5);
-el('fwd').onclick=()=>set(t()+.5);
 el('reset').onclick=()=>{set(cur.start);go(false)};
-const big=on=>{stage.classList.toggle('big',on);el('full').textContent=on?'작게 보기':'크게 보기';center()};
-el('full').onclick=()=>big(!stage.classList.contains('big'));
+// 크게 보기에는 버튼이 없다. 화면을 아래로 밀거나 Esc를 누르면 나간다
+const isBig=()=>stage.classList.contains('big');let tip;
+const big=on=>{stage.classList.toggle('big',on);el('ctl').hidden=on;stage.style.transform='';tapAt=-1e9;
+  clearTimeout(tip);el('exit').className=on?'on':'';if(on)tip=setTimeout(()=>{el('exit').className=''},2500);center()};
+el('full').onclick=()=>big(true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&isBig())big(false)});
+let grab=null,pull=0;
+const drop=()=>{const out=grab&&pull>innerHeight/4;grab=null;pull=0;stage.style.transform='';if(out)big(false)};
+stage.addEventListener('touchstart',e=>{const z=window.visualViewport?visualViewport.scale:1;
+  pull=0;stage.style.transform='';grab=isBig()&&e.touches.length===1&&z<1.02?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+stage.addEventListener('touchmove',e=>{if(!grab)return;if(e.touches.length>1){grab=null;pull=0;stage.style.transform='';return}
+  if(e.cancelable)e.preventDefault();const p=e.touches[0],dy=p.clientY-grab.y;
+  pull=dy>Math.abs(p.clientX-grab.x)*1.5?dy:0;stage.style.transform=pull>12?`translateY(${pull}px)`:''},{passive:false});
+stage.addEventListener('touchend',drop);
+stage.addEventListener('touchcancel',()=>{grab=null;pull=0;stage.style.transform=''});
 const route=()=>{const s=songs.find(s=>'#'+s.id===location.hash)||songs[0];if(s!==cur)pick(s)};
 addEventListener('hashchange',route);
 const lay=()=>{fit(el('list'));center()};
