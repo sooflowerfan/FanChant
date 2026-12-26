@@ -57,9 +57,11 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 /* 가라오케: 노란색이 왼쪽에서 오른쪽으로 끊김 없이 차오른다. --f는 그 글자가 찬 비율 */
 .at .ly,.at>.read{--on:#ffd84d;--off:#fff}
 .at>.read{--off:#c4b5ff}
-.at .c.live{--on:#0b0a10;--off:#0b0a1073}
-.at .ly i,.at>.read i,.at .c.live i{color:transparent;background:linear-gradient(90deg,var(--on) var(--f,0%),var(--off) var(--f,0%));-webkit-background-clip:text;background-clip:text}
-.at .c:not(.live) i{color:inherit;background:none}
+.at .ly i,.at>.read i{color:transparent;background:linear-gradient(90deg,var(--on) var(--f,0%),var(--off) var(--f,0%));-webkit-background-clip:text;background-clip:text}
+/* 챈트는 하늘색 상자와 글자색이 함께 차오르고, 다 외친 뒤에도 줄이 넘어갈 때까지 채워진 채로 남는다 */
+.at .c i{color:transparent;padding:.04em 0;background:linear-gradient(90deg,#0b0a10 var(--f,0%),var(--c) var(--f,0%)),linear-gradient(90deg,var(--c) var(--f,0%),transparent var(--f,0%));-webkit-background-clip:text,border-box;background-clip:text,border-box}
+.at .c .read i{background-image:linear-gradient(90deg,#3b1f52 var(--f,0%),#c4b5ff var(--f,0%)),linear-gradient(90deg,var(--c) var(--f,0%),transparent var(--f,0%))}
+.c i{white-space:pre-wrap}
 .cut{font-weight:400;opacity:.5;margin:0 .06em}
 .gap{display:block;color:#b9b3cc}.roll .at .gap{color:#fff}
 .gap+.flow .c{white-space:normal}
@@ -67,9 +69,7 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 .solo .c{margin-left:0;padding:.05em .2em}
 .ly{color:#e6e2f2}
 .roll .ly.live{color:#fff}
-.roll .c.live{background:var(--c);color:#0b0a10}
 .read{display:block;font-size:.55em;line-height:1.4;font-weight:700;color:#c4b5ff}
-.c.live .read{color:#3b1f52}
 #stage{position:sticky;top:0;z-index:2}
 #stage.big{position:fixed;inset:0;height:auto;z-index:9}
 #stage.big .roll button{font-size:clamp(22px,6vmin,48px)}#stage.big .roll .at{font-size:clamp(32px,10vmin,96px)}
@@ -274,7 +274,10 @@ function beats(text,hits){
 // 챈트 안의 /는 끊어 읽는 자리다
 const slash=h=>h.replace(/ \/ /g,' <b class="cut">/</b> ');
 const beat=c=>c==='/'?.5:/[가-힣]/.test(c)?1:/[ゃゅょャュョっッー]/.test(c)?.3:/[ぁ-ヿ]/.test(c)?.7:/[一-鿿]/.test(c)?1.5:/[a-z0-9]/i.test(c)?.4:0;
-const marks=(text,m)=>{if(m.hits){const b=beats(text,m.hits);let k=0;return w=>[...w].map(x=>{if(x===' ')return x;if(x==='/')return '<b class="cut">/</b>';const h=b[k++];return `<i data-s="${h[0].toFixed(3)}" data-l="${h[1].toFixed(3)}">${esc(x)}</i>`}).join('')}const all=[...text].reduce((n,c)=>n+beat(c),0)||1;let c=0;return w=>m.dur?[...w].map(x=>{if(x===' ')return x;const p=c/all;c+=beat(x);if(x==='/')return '<b class="cut">/</b>';return `<i data-p="${p.toFixed(4)}" data-e="${(c/all).toFixed(4)}">${esc(x)}</i>`}).join(''):slash(esc(w))};
+const marks=(text,m)=>{if(m.hits){const b=beats(text,m.hits);let k=0,end=0;
+  // 띄어쓴 자리와 /도 함께 채워 색이 끊기지 않게 한다
+  return w=>[...w].map(x=>{const gap=x===' '||x==='/',h=gap?[end,.04]:b[k++];if(!gap)end=h[0]+h[1];return `<i data-s="${h[0].toFixed(3)}" data-l="${h[1].toFixed(3)}">${esc(x)}</i>`}).join('')}
+  const all=[...text].reduce((n,c)=>n+beat(c),0)||1;let c=0;return w=>m.dur?[...w].map(x=>{if(x===' ')return x;const p=c/all;c+=beat(x);if(x==='/')return '<b class="cut">/</b>';return `<i data-p="${p.toFixed(4)}" data-e="${(c/all).toFixed(4)}">${esc(x)}</i>`}).join(''):slash(esc(w))};
 const chant=(m,aft)=>{const p=splitRead(m.w);return `<span class="c${aft?' aft':''}" data-k="${items.indexOf(m)}">${marks(p.body||m.w,m)(p.body||m.w)}${p.read?`<span class="read">${marks(p.read,m)(p.read)}</span>`:''}</span>`};
 function block(g){
   if(g.gap)return `<span class="gap">(${g.gap} 중)</span>${g.fans.length?`<span class="flow">${g.fans.map(f=>chant(f.m)).join('')}</span>`:''}`;
@@ -311,7 +314,9 @@ function build(){
   // 챈트는 외치는 길이만큼만 칠한다. 함성은 길게, 링크의 안내 문구는 그대로 둔다
   const chants=items.filter(m=>m.kind!=='lyric');
   chants.forEach((m,i)=>{
-    if(m.hits||/^함성/.test(m.w)||isSing(m.w))return;
+    if(m.hits)return;
+    // 함성과 링크의 안내 문구는 다음 줄이 나올 때까지의 시간에 맞춰 채운다
+    if(/^함성/.test(m.w)||isSing(m.w)){const n=items.find(o=>o.t>m.t+.3),e=Math.max(.9,Math.min(m.d,n?n.t-m.t:9,4)),L=[...bare(splitRead(m.w).body)];m.hits=L.map((_,k)=>[k*e/L.length,e/L.length]);return}
     const say=Math.max(.6,Math.min(4.6,[...splitRead(m.w).body].reduce((a,c)=>a+beat(c),0)*.22)),next=chants.slice(i+1).find(o=>o.t>m.t);
     // 잰 박자가 없는 챈트는 외치는 길이를 글자 수대로 나눠 채운다
     const L=[...splitRead(m.w).body].filter(x=>/[\p{L}\p{N}]/u.test(x)),sum=L.reduce((a,c)=>a+beat(c),0)||1;let at0=0;
