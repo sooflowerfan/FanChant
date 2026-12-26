@@ -47,6 +47,11 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 .view{flex:1;overflow:hidden;position:relative}
 .view::before,.view::after{content:'';position:absolute;left:0;right:0;height:14%;z-index:1;pointer-events:none}
 .view::before{top:0;background:linear-gradient(#17151f,rgba(23,21,31,0))}.view::after{bottom:0;background:linear-gradient(rgba(23,21,31,0),#17151f)}
+/* 멈춰 있을 때(free)는 가사를 손으로 내려 볼 수 있고, 재생 중(lock)에는 화면이 움직이지 않는다 */
+.view.free{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.view.free::before,.view.free::after{display:none}
+.view.free .roll{transition:none}.view.free .roll .g{opacity:.85}.view.free .roll .g.at{opacity:1}
+html.lock,html.lock body{overflow:hidden}
 .roll{position:absolute;top:0;left:0;right:0;transition:transform .35s ease-out}
 .roll .g{display:block;width:100%;min-height:0;background:none;border-radius:0;padding:10px 16px;text-align:left;font-weight:700;font-size:20px;font-size:clamp(19px,5.4vw,32px);line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;opacity:.4}
 .roll .g.near{opacity:.7}
@@ -198,7 +203,7 @@ const songs=[
 const el=i=>document.getElementById(i),stage=el('stage');
 let lines=[],items=[],groups=[],at=-1,cur,pos=0,from=0,run=false,shown,lock;
 const t=()=>run?pos+(performance.now()-from)/1000:pos;
-const set=v=>{pos=Math.max(0,v);from=performance.now();shown=null;draw()};
+const set=v=>{held=false;pos=Math.max(0,v);from=performance.now();shown=null;draw()};
 const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const mmFull=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
 const defaultTl=id=>(window.SOO_TIMELINES||{})[id]||'';
@@ -472,7 +477,7 @@ const total=()=>{const l=items[items.length-1];return l.t+l.d};
 // 두 버튼의 이름은 누르면 일어날 일을 말한다: 처음부터 시작, 멈춘 곳부터 계속, 재생 중
 function label(){const mid=t()>cur.start+.01&&t()<=total();
   el('play').textContent=run?'멈춤':mid?'계속':'노래 시작';el('full').textContent=run?'크게 보기':mid?'크게 계속':'크게 시작'}
-async function go(on){pos=t();from=performance.now();run=on;label();
+async function go(on){pos=t();from=performance.now();run=on;label();hold();
   try{if(on)lock=await navigator.wakeLock.request('screen');else if(lock)lock.release()}catch(e){}}
 // 구호가 화면 밖으로 나가면 왼쪽으로 당기고, 앞 구호와 겹치면 오른쪽이나 아랫줄로 옮긴다
 function fit(root){for(const b of root.children){const cs=b.querySelectorAll('.u .c');if(!cs.length)continue;
@@ -609,8 +614,17 @@ let gen=0;
 function lanes(){const R=el('roll'),h=R.parentNode.clientHeight;
   groups.forEach((g,i)=>{const e=R.children[i],on=e.classList.contains('at'),z=[R.clientWidth,h,on,stage.classList.contains('big'),gen].join();
     if(e.dataset.z===z)return;e.dataset.z=z;place(e,g,on?g.team?h*.8:h:0);if(i===at)path=null})}
-function center(){lanes();const e=el('roll').children[Math.max(0,at)];if(!e)return;const h=el('roll').parentNode.clientHeight;
-  el('roll').style.transform=`translateY(${Math.max(h/2-e.offsetHeight/2,h*.1)-e.offsetTop}px)`}
+// held는 손으로 내려 보는 중이라는 뜻. 화면 크기가 바뀌어도 보던 자리를 지킨다
+let held=false;
+function center(){lanes();const R=el('roll'),V=R.parentNode,e=R.children[Math.max(0,at)];if(!e)return;const h=V.clientHeight,y=Math.max(h/2-e.offsetHeight/2,h*.1)-e.offsetTop;
+  if(run)R.style.transform=`translateY(${y}px)`;
+  else{R.style.transform='none';if(!held)V.scrollTop=-y}}
+// 시작하면 보던 자리에서 지금 가사로 미끄러져 가고 스크롤을 잠근다. 멈추면 그 자리에서 스크롤을 푼다
+function hold(){const R=el('roll'),V=R.parentNode,free=V.classList.contains('free');held=false;
+  document.documentElement.classList.toggle('lock',run);
+  if(run&&free){const y=V.scrollTop;V.scrollTop=0;R.style.transform=`translateY(${-y}px)`;R.offsetHeight;V.classList.remove('free');V.scrollTop=0;R.offsetHeight;scrollTo(0,0)}
+  else if(!run)V.classList.add('free');
+  center()}
 // 다음 구호와 남은 시간. 1.5초 안에 이어지는 구호는 셋까지 함께 미리 보여준다
 let cued;
 // 다음 챈트 칸에서 챈트의 박자를 실제 속도로 미리 흘린다. fast와 slow에 적은 챈트에는 "빠르게", "느리게"를 붙인다
@@ -626,8 +640,9 @@ function rehearse(set,html,room,once,wait){
   const read=set.map(m=>[m,said(m.w).read]).filter(q=>q[1]);
   return set.map(m=>{const h=row(m,said(m.w).body||m.w);return crisp(m)?`<span class="stac">${h}</span>`:h}).join(' ')+(read.length?`<small>${read.map(q=>row(q[0],q[1])).join(' ')}</small>`:'')}
 function cue(x,n){
-  // 앞 챈트와 4초 안에 이어지는 챈트는 세지 않는다. 앞 챈트를 외치는 중에 숫자가 뜨면 헷갈린다
-  const prev=n&&items.findLast(m=>m.kind!=='lyric'&&m.t<n.t),chain=!!n&&(prev?n.t-prev.t<4:n.t-cur.start<3);
+  // 앞 챈트와 4초 안에 이어지거나, 긴 챈트가 끝나자마자 이어지는 챈트는 세지 않는다. 앞 챈트를 외치는 중에 숫자가 뜨면 헷갈린다
+  const tail=m=>{const e=m.hits&&m.hits[m.hits.length-1];return e?m.t+e[0]+e[1]:m.t};
+  const prev=n&&items.findLast(m=>m.kind!=='lyric'&&m.t<n.t),chain=!!n&&(prev?n.t-prev.t<4||n.t-tail(prev)<1:n.t-cur.start<3);
   const left=n?Math.ceil(n.t-x):0,soon=!!n&&!chain&&left<=3,key=n?items.indexOf(n)+'|'+(chain?'':left)+run:'';
   if(key===cued)return;cued=key;
   el('cue').className=n?soon?'soon':'':'none';
@@ -740,6 +755,10 @@ stage.onclick=e=>{const d=e.clientX<innerWidth/2?-.5:.5,now=performance.now();
   if(d===tapSide&&now-tapAt<400){tapAt=-1e9;nudge(d)}
   else{tapAt=now;tapSide=d;lone=setTimeout(()=>toast('두 번 누르면 '+(d>0?'+':'−')+'0.5초',d,true,1500),400)}};
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')nudge(e.key==='ArrowLeft'?-.5:.5)});
+const view=el('roll').parentNode,grab=()=>{if(!run)held=true};
+view.addEventListener('wheel',grab,{passive:true});view.addEventListener('touchmove',grab,{passive:true});
+// 예전 iOS는 overflow만으로 화면이 잠기지 않는다
+document.addEventListener('touchmove',e=>{if(run&&e.cancelable)e.preventDefault()},{passive:false});
 const start=()=>{if(t()>total())set(cur.start);go(true)};
 el('play').onclick=()=>run?go(false):start();
 // 크게 보기에는 나가기 버튼만 남긴다. PC에서는 Esc로도 나간다
