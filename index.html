@@ -55,6 +55,8 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 .roll .g{display:block;width:100%;min-height:0;background:none;border-radius:0;padding:10px 16px;text-align:left;font-weight:700;font-size:20px;font-size:clamp(19px,5.4vw,32px);line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;opacity:.4}
 .roll .g.near{opacity:.7}
 .roll .g.at{opacity:1;font-size:30px;font-size:clamp(28px,8vw,58px);background:#241f30}
+/* 여러 줄을 한 화면에 모은 곳은 한 줄이 접히지 않을 만큼 줄인다 */
+.roll .g.joined.at,#stage.big .roll .joined.at{font-size:26px;font-size:clamp(20px,6.9vmin,54px)}
 /* 구호는 겹치는 가사 단어 바로 밑에 붙는다. 줄이 넘어가도 단어와 함께 움직인다 */
 .u{display:inline-block;vertical-align:top}
 .u>.w{display:block;width:max-content}
@@ -166,7 +168,7 @@ const songs=[
 [10.9,'마텐시 백이로',2],[12.9,'수 련 꽁 주',2],[14.8,'치스티 치스티',1.8],[16.7,'치.스.티.짱',2.5],[22,'같이 · 끝말 3글자',1.7],[53,'같이 · 끝말 2글자',1.7],[58.1,'야',1.7],[60.1,'야',1.8],[62.3,'Hey',1.7],[68,'같이 · 끝말 2글자',1.7],[73.8,'야',1.5],[75.7,'야',1.2],[77.9,'Hey',1.2],[82,'뚜루뚜',1.8],[84,'뚜뚜',1.8],[86,'뚜루뚜',1.8],[89.8,'뚜루뚜',1.8],[91.8,'뚜뚜',1.8],[93.8,'뚜루뚜',1.2],[131,'같이 · 끝말 2글자',1.7],[136.2,'야',1.7],[138.1,'야',1.7],[140.4,'Hey',1.7],[146,'같이 · 끝말 2글자',1.7],[151.8,'야',1.3],[153.7,'야',1.3],[156,'Hey',1.2],[175.7,'뚜루뚜',1.5],[177.6,'뚜뚜',2.3],[179.6,'뚜루뚜',1.5],[183.5,'뚜루뚜',1.9],[185.4,'뚜뚜',1.9],[187.4,'뚜루뚜',1.8]]},
 {id:'yena',start:12.7,after:['캐치캐치'],tab:'캐치 캐치',name:'YENA · 캐치 캐치',yt:'vYhQQViNVuY',cues:[
 [19.7,'캐치 캐치!',1],[21.9,'DA! 〔따!〕',0.5],[23.7,'DA! 〔따!〕',0.5],[25.5,'DA! 〔따!〕',0.5],[28.8,'DA! 〔따!〕',0.5],[30.7,'DA! 〔따!〕',0.5],[32.4,'DA! 〔따!〕',0.5],[48.4,'Oh oh',0.9],[50.2,'Oh oh',0.9],[51.9,'Oh oh',0.9],[55.4,'Oh oh',0.9],[57.1,'Oh oh',0.9],[75.4,'Catch catch',1.8],[77.6,'DA! 〔따!〕',0.5],[79.3,'DA! 〔따!〕',0.5],[81.1,'DA! 〔따!〕',0.5],[84.6,'DA! 〔따!〕',0.5],[86.3,'DA! 〔따!〕',0.5],[88,'DA! 〔따!〕',0.5],[91,'함성!',3],[103.6,'네!',1.3],[111,'Oh oh',0.9],[112.7,'Oh oh',0.9],[114.5,'Oh oh',0.9],[118,'Oh oh',0.9],[119.7,'Oh oh',0.9],[138,'Catch catch',1.4],[140.1,'DA! 〔따!〕',0.5],[141.8,'DA! 〔따!〕',0.5],[143.6,'DA! 〔따!〕',0.5],[147.1,'DA! 〔따!〕',0.5],[148.9,'DA! 〔따!〕',0.5],[150.6,'DA! 〔따!〕',0.5],[160,'함성!',4.8],[174.5,'Catch catch',1.4],[176.7,'DA! 〔따!〕',0.5],[178.5,'DA! 〔따!〕',0.5],[180.2,'DA! 〔따!〕',0.5],[183.7,'DA! 〔따!〕',0.5],[185.4,'DA! 〔따!〕',0.5],[187.1,'DA! 〔따!〕',0.5],[190.6,'DA! 〔따!〕',0.5],[191,'함성!',3]]},
-{id:'illit',start:51,fast:['마지 텐시 수련 꽁주 백이로 치일릿!'],slow:['마지 텐시 수련 꽁주 백이로 치일릿'],stac:['이미 유죄'],after:['이미유죄'],pair:['치즈여고','치일릿! 치일릿!'],intro:[[51.25,'삑 삑 삑 삑',[[0,.35],[1.4,.6],[3,.45],[4.7,.45]]],[57.55,'삑 삑 삑 삑',[[0,.45],[1.67,.4],[3.35,.4],[4.92,.5]]]],gaps:[[134,141.7,'간주'],[182,193.7,'간주']],tab:'체포하겠어',name:'ILLIT · 체포하겠어',yt:'89Hb35BWzRw',cues:[
+{id:'illit',start:51,fast:['마지 텐시 수련 꽁주 백이로 치일릿!'],slow:['마지 텐시 수련 꽁주 백이로 치일릿'],stac:['이미 유죄'],join:[[141.7,143.6],[143.6,147.7],[147.7,150.7],[150.7,154.5]],after:['이미유죄'],pair:['치즈여고','치일릿! 치일릿!'],intro:[[51.25,'삑 삑 삑 삑',[[0,.35],[1.4,.6],[3,.45],[4.7,.45]]],[57.55,'삑 삑 삑 삑',[[0,.45],[1.67,.4],[3.35,.4],[4.92,.5]]]],gaps:[[134,141.7,'간주'],[182,193.7,'간주']],tab:'체포하겠어',name:'ILLIT · 체포하겠어',yt:'89Hb35BWzRw',cues:[
 [67.8,'치일릿',1],[69.6,'예 예',1],[74.4,'치일릿',1.2],[76.1,'예 예',1],[103.6,'마지 텐시 수련 꽁주 백이로 치일릿!',3.2],[110.5,'치일릿',1.2],[112.2,'예 예',1],[117.1,'치일릿',1],[118.9,'예 예',1],[120.1,'치즈여고',1.6],[123.4,'치즈여고',1.6],[126.7,'치즈여고',1.6],[130,'치즈여고',1.6],[146.1,'이미 유죄',1.4],[152.7,'이미 유죄',1.4],[171.3,'치일릿',1.2],[173.2,'예 예',1],[177.9,'치일릿',1],[179.6,'예 예',1],[187.5,'마지 텐시 수련 꽁주 백이로 치일릿',4.6],[192.4,'체포하겠어!',1.4],[197.7,'치일릿',1],[199.5,'예 예',1],[204.2,'치일릿',1.2],[205.9,'예 예',1],[207.2,'치일릿 치일릿',2.8],[210.4,'치일릿 치일릿',2.8],[213.6,'치일릿 치일릿',2.8],[216.8,'치일릿 치일릿',3.4]]}
 ];
 const el=i=>document.getElementById(i),stage=el('stage');
@@ -296,6 +298,9 @@ function group(){
   for(const g of groups)for(const f of g.fans)if(f.late!=null){const k=bare(splitRead(f.m.w).body);(by[k]=by[k]||[]).push(f)}
   // 곡의 after에 적은 구호는 추정과 관계없이 이어서 외치는 구호로 둔다
   for(const [k,fs] of Object.entries(by)){const d=fs.map(f=>f.late).sort((a,b)=>a-b);if((cur.after||[]).includes(k)||d[d.length>>1]>=0)for(const f of fs){f.aft=true;f.at=1e9}}
+  // join에 적은 구간은 잘게 나뉜 가사를 한 화면에 줄줄이 모아, 끝에 나오는 챈트가 미리 보이게 한다
+  for(const [a,b] of cur.join||[]){const gs=groups.filter(g=>g.ly&&g.t>=a-.05&&g.t<b-.05),host=gs.pop();if(!gs.length||gs.some(g=>g.fans.length))continue;
+    host.over=gs.map(g=>g.ly);host.t=gs[0].t;groups=groups.filter(g=>!gs.includes(g))}
 }
 // 영상의 자막과 소리에서 잰 챈트 박자. [챈트 시작부터 몇 초 뒤, 소리 길이]를 단어 또는 글자 순서로 적는다
 const each=(n,d,l=d)=>[...Array(n)].map((_,i)=>[+(i*d).toFixed(2),l]);
@@ -343,6 +348,10 @@ const marks=(text,m)=>{
 const crisp=m=>(cur.stac||[]).includes(m.w.trim());
 const chant=(m,aft)=>{const p=splitRead(m.w);return `<span class="c${aft?' aft':''}${crisp(m)?' stac':''}" data-k="${items.indexOf(m)}">${marks(p.body||m.w,m)(p.body||m.w)}${p.read?`<span class="read">${marks(p.read,m)(p.read)}</span>`:''}</span>`};
 function block(g){
+  if(g.over){const rows=[],part=m=>`<span class="ly" data-k="${items.indexOf(m)}">${marks(m.w,m)(m.w)}</span>`;let line;
+    const own=g.ly.line&&g.over.filter(m=>m.line===g.ly.line);
+    for(const m of g.over){if(own&&own.includes(m))continue;if(m.line&&m.line===line)rows[rows.length-1]+=' '+part(m);else rows.push(part(m));line=m.line}
+    return rows.map(r=>`<span class="row">${r}</span>`).join('')+`<span class="row">${own?own.map(part).join(' ')+' ':''}${block({...g,over:null})}</span>`}
   if(g.gap)return `<span class="gap">(${g.gap} 중)</span>${g.fans.length?`<span class="flow">${g.fans.map(f=>chant(f.m)).join('')}</span>`:''}`;
   if(!g.ly)return g.fans.map(f=>g.pair?`<span class="row">${chant(f.m)}</span>`:chant(f.m)).join('')+(g.sung?`<span class="row">${g.sung.map(m=>`<span class="ly" data-k="${items.indexOf(m)}">${marks(m.w,m)(m.w)}</span>`).join(' ')}</span>`:'');
   const p=splitRead(g.ly.w),words=(p.body||g.ly.w).split(/\s+/),under=words.map(()=>[]);
@@ -391,7 +400,7 @@ function build(){
   for(const g of groups)g.end=Math.max(-1,...g.fans.map(f=>f.m.t+(/^함성/.test(f.m.w)?1:f.m.d)));
   // 붙잡아 둔 뒤 다음 가사가 0.4초도 안 보이고 지나가면 그 줄은 건너뛴다
   groups.forEach((g,i)=>{const a=groups[i+1],b=groups[i+2];if(a&&b&&!a.fans.length&&g.end>a.t&&b.t-g.end<.4&&b.t>g.end)g.end=b.t});
-  el('roll').innerHTML=groups.map((g,i)=>`<div class="g${g.ly?'':' solo'}">${block(g)}</div>`).join('');
+  el('roll').innerHTML=groups.map((g,i)=>`<div class="g${g.ly?'':' solo'}${g.over?' joined':''}">${block(g)}</div>`).join('');
   el('list').innerHTML=groups.map((g,i)=>`<li><button data-g="${i}"><time>${mmFull(Math.max(0,g.t-cur.start))}</time><span class="txt">${block(g)}</span></button><a href="https://www.youtube.com/watch?v=${cur.yt}&t=${Math.max(0,Math.floor(g.t)-3)}s" target="_blank" rel="noopener">영상</a></li>`).join('');
   fit(el('list'));shown=cued=null;
 }
