@@ -15,7 +15,6 @@ button,a{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:10px;background:#24212e;padding:0 14px;cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 header{padding:14px 16px 10px}
-h1{font-size:17px;margin:0 0 10px}
 nav{display:flex;flex-wrap:wrap;gap:8px}
 nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 #stage{background:#17151f;height:64vh;min-height:320px;display:flex;flex-direction:column}
@@ -91,7 +90,7 @@ li a{padding:11px 8px;font-size:15px;color:var(--dim)}
 </style>
 </head>
 <body>
-<header><h1>큰 글씨 응원법</h1><nav id="tabs" aria-label="곡 선택"></nav></header>
+<header><nav id="tabs" aria-label="곡 선택"></nav></header>
 <section id="stage"><div id="info"><span id="song"></span><span id="clock"></span><button id="small" hidden>작게</button></div><div class="view"><div class="roll" id="roll"></div><div id="count" aria-hidden="true"></div></div><div id="cue"><b id="num"></b><span id="ready"></span></div></section>
 <div id="bar"><i></i></div>
 <div id="ctl">
