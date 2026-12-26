@@ -33,12 +33,12 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 #ready.dense{font-size:19px;max-height:none}
 /* 화면 가운데에 크게 겹치는 3 2 1. 뒤의 가사와 구호가 비쳐 보인다 */
 #count{--n:min(56vw,30vh);position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;color:var(--c);font-weight:700;text-align:center}
-#count span{position:absolute;left:0;right:0;top:calc(50% - var(--n)/2);font-size:var(--n);line-height:1;opacity:.42;font-variant-numeric:tabular-nums;animation:pop .25s ease-out}
+#count span{position:absolute;left:0;right:0;top:calc(50% - var(--n)/2);font-size:var(--n);line-height:1;opacity:.42;font-variant-numeric:tabular-nums;animation:shrink 1s ease-in both}
 /* 숫자 바로 밑에 준비할 구호. 지금 부르는 줄은 가리지 않는다 */
 #count div{position:absolute;left:50%;top:calc(50% + var(--n)/2 - 4px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:6px 16px;border-radius:12px;background:var(--c);color:#0b0a10;font-size:28px;font-size:clamp(24px,7.4vw,44px);line-height:1.2;word-break:keep-all}
 #count div.long{font-size:20px;top:min(calc(50% + var(--n)/2 - 4px),calc(100% - 66px))}
 #count small{display:block;font-size:.6em}
-@keyframes pop{from{transform:scale(1.35);opacity:0}}
+@keyframes shrink{from{transform:scale(1.15);opacity:.6}to{transform:scale(.25);opacity:.3}}
 #cue.soon{color:var(--c);background:#1d2a38}
 #cue.soon #num{background:var(--c);color:#0b0a10;font-size:40px;line-height:1}
 #cue.none{visibility:hidden}
@@ -109,7 +109,7 @@ li time{font-size:15px;font-weight:400;color:var(--dim);width:4.8em;flex:none;fo
 li.on{background:#24212e}
 li .txt{flex:1}
 li a{padding:11px 8px;font-size:15px;color:var(--dim)}
-@media(prefers-reduced-motion:reduce){#count span{animation:none}.roll{transition:none}}
+@media(prefers-reduced-motion:reduce){.roll{transition:none}}
 </style>
 </head>
 <body>
@@ -418,7 +418,7 @@ function cue(x,n){
   const read=splitRead(n.w).read,html=set.map(m=>slash(esc(splitRead(m.w).body||m.w))).join(' ')+(read?`<small>${slash(esc(set.map(m=>splitRead(m.w).read).join(' ')))}</small>`:'');
   // 멈춰 있을 때는 가운데 숫자와 구호를 띄우지 않는다
   const tag=quick(n)?'<b class="fast">빠르게</b>':'';
-  el('count').innerHTML=soon&&run?`<span>${left}</span><div${set.reduce((a,m)=>a+splitRead(m.w).body.length,0)>18?' class="long"':''}>${tag}${html}</div>`:'';
+  el('count').innerHTML=soon&&run?`<span style="animation-delay:${(n.t-x-left).toFixed(2)}s">${left}</span><div${set.reduce((a,m)=>a+splitRead(m.w).body.length,0)>18?' class="long"':''}>${tag}${html}</div>`:'';
   el('num').textContent=chain?'다음':soon?left:left+'초';
   el('ready').classList.toggle('dense',!!read);
   // 세는 동안에는 흘리지 않는다. 지금 외치라는 뜻으로 보일 수 있다
