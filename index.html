@@ -113,7 +113,7 @@ li a{padding:11px 8px;font-size:15px;color:var(--dim)}
 <div id="bar"><i></i></div>
 <div id="ctl">
 <button id="play">노래 시작</button>
-<button id="full">크게 보기</button>
+<button id="full">크게 시작</button>
 </div>
 <main>
 <ol id="list"></ol>
@@ -365,7 +365,10 @@ function build(){
   fit(el('list'));shown=cued=null;
 }
 const total=()=>{const l=items[items.length-1];return l.t+l.d};
-async function go(on){pos=t();from=performance.now();run=on;el('play').textContent=on?'멈춤':pos>cur.start+.01?'계속':'노래 시작';
+// 두 버튼의 이름은 누르면 일어날 일을 말한다: 처음부터 시작, 멈춘 곳부터 계속, 재생 중
+function label(){const mid=t()>cur.start+.01&&t()<=total();
+  el('play').textContent=run?'멈춤':mid?'계속':'노래 시작';el('full').textContent=run?'크게 보기':mid?'크게 계속':'크게 시작'}
+async function go(on){pos=t();from=performance.now();run=on;label();
   try{if(on)lock=await navigator.wakeLock.request('screen');else if(lock)lock.release()}catch(e){}}
 // 구호가 화면 밖으로 나가면 왼쪽으로 당기고, 앞 구호와 겹치면 오른쪽이나 아랫줄로 옮긴다
 function fit(root){for(const b of root.children){const cs=b.querySelectorAll('.u .c');if(!cs.length)continue;
@@ -446,7 +449,7 @@ async function pick(s){
   }
   el('song').textContent=s.name;
   [...el('tabs').children].forEach((b,k)=>b.setAttribute('aria-pressed',songs[k]===s));
-  build();set(s.start);el('play').textContent='노래 시작';
+  build();set(s.start);label();
 }
 el('tabs').innerHTML=songs.map((s,k)=>`<button data-k="${k}">${s.tab}</button>`).join('');
 el('tabs').onclick=e=>{const b=e.target.closest('button');if(b){const s=songs[b.dataset.k];pick(s);scrollTo(0,0);try{location.hash=s.id}catch(e){}}};
@@ -456,7 +459,7 @@ el('list').onclick=jump;
 let moved=0,hush;
 const toast=(text,d,tip,ms)=>{const n=el('nudge'),c=(d>0?'right':'')+(tip?' tip':'');n.textContent=text;n.className='on '+c;
   clearTimeout(hush);hush=setTimeout(()=>{n.className=c;moved=0},ms)};
-const nudge=d=>{set(t()+d);moved=moved*d>0?moved+d:d;toast((moved>0?'+':'−')+Math.abs(moved).toFixed(1)+'초',d,false,900)};
+const nudge=d=>{set(t()+d);label();moved=moved*d>0?moved+d:d;toast((moved>0?'+':'−')+Math.abs(moved).toFixed(1)+'초',d,false,900)};
 // 한 번만 누르면 움직이지 않고, 두 번 눌러야 한다고 알려준다
 let tapAt=-1e9,tapSide=0,lone;
 stage.onclick=e=>{const d=e.clientX<innerWidth/2?-.5:.5,now=performance.now();
@@ -464,10 +467,12 @@ stage.onclick=e=>{const d=e.clientX<innerWidth/2?-.5:.5,now=performance.now();
   if(d===tapSide&&now-tapAt<400){tapAt=-1e9;nudge(d)}
   else{tapAt=now;tapSide=d;lone=setTimeout(()=>toast('두 번 누르면 '+(d>0?'+':'−')+'0.5초',d,true,1500),400)}};
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')nudge(e.key==='ArrowLeft'?-.5:.5)});
-el('play').onclick=()=>{if(!run&&t()>total())set(cur.start);go(!run)};
+const start=()=>{if(t()>total())set(cur.start);go(true)};
+el('play').onclick=()=>run?go(false):start();
 // 크게 보기에는 나가기 버튼만 남긴다. PC에서는 Esc로도 나간다
 const big=on=>{stage.classList.toggle('big',on);el('ctl').hidden=on;el('exit').hidden=!on;tapAt=-1e9;clearTimeout(lone);center()};
-el('full').onclick=()=>big(true);
+// 크게 보기는 누르는 순간 바로 시작한다. 재생 중이면 시간은 그대로 두고 화면만 키운다
+el('full').onclick=()=>{if(!run)start();big(true)};
 el('exit').onclick=e=>{e.stopPropagation();big(false)};
 addEventListener('keydown',e=>{if(e.key==='Escape')big(false)});
 const route=()=>{const s=songs.find(s=>'#'+s.id===location.hash)||songs[0];if(s!==cur)pick(s)};
