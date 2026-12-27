@@ -21,7 +21,12 @@ nav{display:flex;gap:5px} nav button{flex:1 1 0;max-width:170px;height:44px;padd
 nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 #stage{background:#17151f;height:calc((100vh - var(--ctl) - var(--head))*.6);height:calc((100svh - var(--ctl) - var(--head))*.6);min-height:240px;display:flex;flex-direction:column}
 #info{display:flex;align-items:center;gap:12px;padding:5px 16px 2px;font-weight:700;font-size:15px}
-#song{flex:1}#hint{flex:none;display:flex;justify-content:space-between;padding:0 16px 4px;color:var(--c);font-size:13px;line-height:20px;white-space:nowrap}
+#song{flex:0 1 auto}#clock{margin-left:auto}
+/* 응원법 영상 링크. 재생 중에는 잘못 누르지 않게 숨긴다. 보이는 크기보다 넓게 눌린다 */
+#yt{position:relative;padding:0 9px;border:1px solid var(--c);border-radius:99px;color:var(--c);font-size:12px;line-height:20px;white-space:nowrap;text-decoration:none}
+#yt::before{content:'';position:absolute;top:-10px;right:-10px;bottom:-12px;left:-10px}
+#yt[hidden]{display:none}
+#hint{flex:none;display:flex;justify-content:space-between;padding:0 16px 4px;color:var(--c);font-size:13px;line-height:20px;white-space:nowrap}
 #stage{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #nudge{position:absolute;left:16px;top:10px;z-index:3;padding:4px 14px;border-radius:10px;background:#fff;color:#0b0a10;font-weight:700;font-size:22px;opacity:0;transition:opacity .2s;pointer-events:none}#nudge.right{left:auto;right:16px}#nudge.on{opacity:1}#nudge.tip{font-size:16px}
 #clock{font-variant-numeric:tabular-nums}
@@ -121,6 +126,16 @@ nav button[aria-pressed=true]{background:var(--c);color:#0b0a10;font-weight:700}
 @supports not (aspect-ratio:1){nav button+button{margin-left:5px}#num{margin-right:14px}.flow .c{margin-right:.3em}#ctl button+button{margin-left:6px}li time{margin-right:14px}}
 #oops{position:fixed;left:12px;right:12px;top:30%;z-index:99;padding:14px;border-radius:10px;background:#fff;color:#0b0a10;font-size:15px;word-break:break-all}
 @media(max-height:480px){#count{--n:36vh}#cue{height:52px}#num{width:42px;height:42px;font-size:15px}#cue.soon #num{font-size:30px}#ready{font-size:22px}:root{--head:46px;--ctl:calc(52px + env(safe-area-inset-bottom,0px))}header{padding:5px 8px}nav button{height:36px;min-height:0}#stage{position:relative;top:0;height:calc(100vh - var(--ctl) - var(--head));height:calc(100dvh - var(--ctl) - var(--head));min-height:0}#info{padding:2px 16px}#hint{padding-bottom:0;line-height:17px}.roll .g,#stage.big .roll .g{font-size:18px;padding:4px 16px}.roll .g.at,#stage.big .roll .at{font-size:30px}}
+/* 영상과 함께 보기. 영상은 유튜브가 허용하는 가장 작은 크기로 두고, 옆에 다음 챈트를 놓아 가사창을 넓게 쓴다 */
+#vid{display:none;width:200px;height:200px;background:#000}#vid iframe{display:block;width:200px;height:200px;border:0}
+#wait{display:none}.video #wait:not(:empty){display:block;position:relative;z-index:3;grid-area:3/1/4/3;align-self:start;justify-self:center;margin:10px 12px;padding:6px 16px;border-radius:12px;background:#fff;color:#0b0a10;font-weight:700;font-size:16px;line-height:1.4;text-align:center;word-break:keep-all;pointer-events:none}
+.video{--ctl:0px}.video #ctl,.video #hint{display:none}
+.video #stage{position:relative;top:0;cursor:auto;height:calc(100vh - var(--head) - 6px);height:calc(100svh - var(--head) - 6px);display:grid;grid-template:auto 200px minmax(0,1fr)/200px minmax(0,1fr)}
+.video #info{grid-area:1/1/2/3;padding-bottom:7px}.video #vid{display:block;grid-area:2/1}
+.video #cue{grid-area:2/2;height:auto;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:8px 12px;border:0;overflow:hidden}
+.video #cue>*{flex:none}.video #ready{width:100%;font-size:21px;max-height:none;position:relative}.video #ready .fast{position:static;display:table;margin-bottom:4px}
+.video .view{grid-area:3/1/4/3}
+@media(max-height:480px){.video #stage{grid-template:auto 200px minmax(0,1fr)/200px minmax(0,1fr)}.video #cue{grid-area:3/1;flex-direction:row;align-items:center;padding:4px 8px}.video #ready{width:auto;flex:1;font-size:16px}.video .view,.video #wait:not(:empty){grid-area:2/2/4/3}}
 #bar{height:6px;background:#24212e}#bar i{display:block;height:100%;width:0;background:var(--c)}
 /* 조작 버튼은 스크롤해도 늘 화면 맨 아래에 있다 */
 #ctl{position:fixed;left:0;right:0;bottom:0;z-index:10;height:var(--ctl);display:flex;justify-content:center;gap:6px;padding:8px 10px env(safe-area-inset-bottom,0px);background:var(--bg);border-top:1px solid var(--line)}
@@ -141,7 +156,7 @@ li .txt{flex:1}
 </head>
 <body>
 <header><nav id="tabs" aria-label="곡 선택"></nav></header>
-<section id="stage"><div id="info"><span id="song"></span><span id="clock"></span><button id="exit" hidden>나가기</button></div><div id="hint"><span>◀ 두 번 터치 −0.5초</span><span>두 번 터치 +0.5초 ▶</span></div><div class="view"><div class="roll" id="roll"></div><div id="count" aria-hidden="true"></div><div id="nudge" role="status"></div></div><div id="cue"><b id="num"></b><span id="ready"></span></div></section>
+<section id="stage"><div id="info"><span id="song"></span><a id="yt" target="_blank" rel="noopener">영상과 함께</a><span id="clock"></span><button id="exit" hidden>나가기</button></div><div id="vid"></div><div id="hint"><span>◀ 두 번 터치 −0.5초</span><span>두 번 터치 +0.5초 ▶</span></div><div class="view"><div class="roll" id="roll"></div><div id="count" aria-hidden="true"></div><div id="nudge" role="status"></div></div><div id="wait" role="status"></div><div id="cue"><b id="num"></b><span id="ready"></span></div></section>
 <div id="bar"><i></i></div>
 <div id="ctl">
 <button id="play">노래 시작</button>
@@ -183,7 +198,7 @@ const songs=[
 [18,'치로미스나인',2],[33,'같이 · 끝말 4글자',1.7],[48.5,'Woo',1],[51.5,'응',.8],[55.5,'같이 · 한 글자씩 끊어서 4글자',1.2],[61,'같이 · 끝말 4글자',1.8],[63,'같이 · 끝말 4글자',1.7],[71.5,'같이 · 끝말 3글자',1],[79,'같이 · 끝말 3글자',1],[113,'Yeah',1],[115,'Yeah',1],[117.5,'하얀 그리움',1.5],[123,'같이 · 끝말 4글자',1.4],[124.5,'같이 · 끝말 4글자',2],[133,'같이 · 끝말 3글자',1],[141,'같이 · 끝말 3글자',1],[150,'Oh',2],[153.5,'Oh',2],[157.5,'Oh',1.7],[164.2,'마텐시',1],[165.2,'뀨냥냥',.8],[166,'슈 마',1],[167.9,'꽁 주',.7],[168.7,'수 련',1],[169.7,'치로미스나인',2],[181,'함성!',2.5]]},
 {id:'aespa',join:[[32.2,36],[85,90],[141,145]],start:23.7,intro:[[25.67,'um um um',[[0,.92],[0,.92],[.97,.92],[.97,.92],[1.95,1.15],[1.95,1.15]]],[29.53,'um um um',[[0,.92],[0,.92],[.98,1.05],[.98,1.05],[2.07,.5],[2.07,.5]]]],gaps:[[23.7,25.6,'전주'],[170.8,173.2,'후주'],[173.2,174.7,''],[174.7,178.6,''],[178.6,183.8,'']],count:[173,184,.47],tab:'KISS N TELL',name:'aespa · KISS N TELL',yt:'wbJtNN2Lcf8',cues:[
 [34.5,'같이 · 영어 두 단어',1.5],[38.3,'같이 · 영어 한 단어',1.5],[42,'같이 · 영어 두 단어',1.5],[47.3,'같이 · 후렴 Dee~ 부분',5],[55,'같이 · 후렴 Dee~ 부분',5],[84,'같이 · 일본어 짧은 끝말',1],[88.5,'같이 · 영어 두 단어',1.5],[92,'같이 · 영어 한 단어',.8],[96,'같이 · 영어 두 단어',1.3],[101,'같이 · 후렴 Dee~ 부분',5],[109,'같이 · 후렴 Dee~ 부분',4.5],[131,'같이 · 영어 한 문장',2.7],[143.5,'같이 · 영어 두 단어',1.5],[147.3,'같이 · 영어 한 단어',1.4],[151,'같이 · 영어 두 단어',1.3],[156,'같이 · 후렴 Dee~ 부분',5],[164,'같이 · 후렴 Dee~ 부분',4.5],[171.3,'함성!',2.4],[173.6,'치스파!',1.4],[176.5,'KISS N TELL!',2.4],[181.2,'치스파!',1.4]]},
-{id:'bestie',start:1.3,gaps:[[1.3,5.5,'전주'],[10.8,19.2,'전주']],after:['야','뚜루뚜','뚜뚜'],tab:'연애의 조건',name:'BESTie · 연애의 조건',yt:'tdN24ygdok8',cues:[
+{id:'bestie',start:1.3,syl:{5.73:[["Brave",5.73],["Sound",6.3],["and",6.7],["BES",7.92],["Tie",8.42],["",8.75]]},gaps:[[1.3,5.7,'전주'],[10.8,19.2,'전주']],after:['야','뚜루뚜','뚜뚜'],tab:'연애의 조건',name:'BESTie · 연애의 조건',yt:'tdN24ygdok8',cues:[
 [10.9,'마텐시 백이로',2],[12.9,'수 련 꽁 주',2],[14.8,'치스티 치스티',1.8],[16.7,'치 스 티 짱',2.5],[22,'같이 · 끝말 3글자',1.7],[53,'같이 · 끝말 2글자',1.7],[58.1,'야',1.7],[60.1,'야',1.8],[62.3,'Hey',1.7],[68,'같이 · 끝말 2글자',1.7],[73.8,'야',1.5],[75.7,'야',1.2],[77.9,'Hey',1.2],[82,'뚜루뚜',1.8],[84,'뚜뚜',1.8],[86,'뚜루뚜',1.8],[89.8,'뚜루뚜',1.8],[91.8,'뚜뚜',1.8],[93.8,'뚜루뚜',1.2],[131,'같이 · 끝말 2글자',1.7],[136.2,'야',1.7],[138.1,'야',1.7],[140.4,'Hey',1.7],[146,'같이 · 끝말 2글자',1.7],[151.8,'야',1.3],[153.7,'야',1.3],[156,'Hey',1.2],[175.7,'뚜루뚜',1.5],[177.6,'뚜뚜',2.3],[179.6,'뚜루뚜',1.5],[183.5,'뚜루뚜',1.9],[185.4,'뚜뚜',1.9],[187.4,'뚜루뚜',1.8]]},
 {id:'yena',start:12.7,after:['캐치캐치'],tab:'캐치 캐치',name:'YENA · 캐치 캐치',yt:'vYhQQViNVuY',cues:[
 [19.7,'캐치 캐치!',1],[21.9,'DA! 〔따!〕',0.5],[23.7,'DA! 〔따!〕',0.5],[25.5,'DA! 〔따!〕',0.5],[28.8,'DA! 〔따!〕',0.5],[30.7,'DA! 〔따!〕',0.5],[32.4,'DA! 〔따!〕',0.5],[48.4,'Oh oh',0.9],[50.2,'Oh oh',0.9],[51.9,'Oh oh',0.9],[55.4,'Oh oh',0.9],[57.1,'Oh oh',0.9],[75.4,'Catch catch',1.8],[77.6,'DA! 〔따!〕',0.5],[79.3,'DA! 〔따!〕',0.5],[81.1,'DA! 〔따!〕',0.5],[84.6,'DA! 〔따!〕',0.5],[86.3,'DA! 〔따!〕',0.5],[88,'DA! 〔따!〕',0.5],[91,'함성!',3],[103.6,'네!',1.3],[111,'Oh oh',0.9],[112.7,'Oh oh',0.9],[114.5,'Oh oh',0.9],[118,'Oh oh',0.9],[119.7,'Oh oh',0.9],[138,'Catch catch',1.4],[140.1,'DA! 〔따!〕',0.5],[141.8,'DA! 〔따!〕',0.5],[143.6,'DA! 〔따!〕',0.5],[147.1,'DA! 〔따!〕',0.5],[148.9,'DA! 〔따!〕',0.5],[150.6,'DA! 〔따!〕',0.5],[160,'함성!',4.8],[174.5,'Catch catch',1.4],[176.7,'DA! 〔따!〕',0.5],[178.5,'DA! 〔따!〕',0.5],[180.2,'DA! 〔따!〕',0.5],[183.7,'DA! 〔따!〕',0.5],[185.4,'DA! 〔따!〕',0.5],[187.1,'DA! 〔따!〕',0.5],[190.6,'DA! 〔따!〕',0.5],[191,'함성!',3]]},
@@ -482,7 +497,8 @@ const total=()=>{const l=items[items.length-1];return l.t+l.d};
 // 두 버튼의 이름은 누르면 일어날 일을 말한다: 처음부터 시작, 멈춘 곳부터 계속, 재생 중
 function label(){const mid=t()>cur.start+.01&&t()<=total();
   el('play').textContent=run?'멈춤':mid?'계속':'노래 시작';el('full').textContent=run?'크게 보기':mid?'크게 계속':'크게 시작'}
-async function go(on){pos=t();from=performance.now();run=on;label();hold();
+let tube=null;
+async function go(on){pos=t();from=performance.now();run=on;el('yt').hidden=!!on&&!tube;label();hold();
   try{if(on)lock=await navigator.wakeLock.request('screen');else if(lock)lock.release()}catch(e){}}
 // 구호가 화면 밖으로 나가면 왼쪽으로 당기고, 앞 구호와 겹치면 오른쪽이나 아랫줄로 옮긴다
 function fit(root){for(const b of root.children){const cs=b.querySelectorAll('.u .c');if(!cs.length)continue;
@@ -744,13 +760,13 @@ async function pick(s){
   if(!lines.some(l=>l.t!=null&&(l.kind==='lyric'||l.kind==='sing'))){
     console.warn('타임라인 없음 — timelines-embed.js 누락. node scripts/build-timeline.mjs 후 배포하세요.');
   }
-  el('song').textContent=s.name;
+  el('song').textContent=s.name;el('yt').href='https://www.youtube.com/watch?v='+s.yt;const other=tube&&tube.id!==s.yt;
   [...el('tabs').children].forEach((b,k)=>b.setAttribute('aria-pressed',songs[k]===s));
-  build();set(s.start);label();
+  build();if(other&&run)go(false);set(s.start);label();if(other)film();
 }
 el('tabs').innerHTML=songs.map((s,k)=>`<button data-k="${k}">${s.tab}</button>`).join('');
 el('tabs').onclick=e=>{const b=e.target.closest('button');if(b){const s=songs[b.dataset.k];pick(s);scrollTo(0,0);try{location.hash=s.id}catch(e){}}};
-const jump=e=>{const b=e.target.closest('button');if(b){const c=e.target.closest('.c');set(c?items[c.dataset.k].t:groups[b.dataset.g].t);if(!run)go(true)}};
+const jump=e=>{const b=e.target.closest('button');if(b){const c=e.target.closest('.c'),v=c?items[c.dataset.k].t:groups[b.dataset.g].t;if(tube){seek(v);scrollTo(0,0);return}set(v);if(!run)go(true)}};
 el('list').onclick=jump;
 // 가사창 왼쪽을 두 번 톡톡 누르면 0.5초 늦게, 오른쪽은 0.5초 빨리. 움직일 때마다 두 번씩 눌러야 하고, 연달아 하면 합계를 보여준다
 let moved=0,hush;
@@ -759,15 +775,15 @@ const toast=(text,d,tip,ms)=>{const n=el('nudge'),c=(d>0?'right':'')+(tip?' tip'
 const nudge=d=>{set(t()+d);label();moved=moved*d>0?moved+d:d;toast((moved>0?'+':'−')+Math.abs(moved).toFixed(1)+'초',d,false,900)};
 // 한 번만 누르면 움직이지 않고, 두 번 눌러야 한다고 알려준다
 let tapAt=-1e9,tapSide=0,lone;
-stage.onclick=e=>{const d=e.clientX<innerWidth/2?-.5:.5,now=performance.now();
+stage.onclick=e=>{if(tube)return;const d=e.clientX<innerWidth/2?-.5:.5,now=performance.now();
   clearTimeout(lone);
   if(d===tapSide&&now-tapAt<400){tapAt=-1e9;nudge(d)}
   else{tapAt=now;tapSide=d;lone=setTimeout(()=>toast('두 번 누르면 '+(d>0?'+':'−')+'0.5초',d,true,1500),400)}};
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')nudge(e.key==='ArrowLeft'?-.5:.5)});
+addEventListener('keydown',e=>{if(!tube&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))nudge(e.key==='ArrowLeft'?-.5:.5)});
 const view=el('roll').parentNode,grab=()=>{if(!run)held=true};
 view.addEventListener('wheel',grab,{passive:true});view.addEventListener('touchmove',grab,{passive:true});
 // 재생 중에 가사창을 밀어도 화면이 딸려 움직이지 않는다
-const still=e=>{if(run&&e.cancelable)e.preventDefault()};
+const still=e=>{if(run&&!tube&&e.cancelable)e.preventDefault()};
 stage.addEventListener('touchmove',still,{passive:false});stage.addEventListener('wheel',still,{passive:false});
 const start=()=>{if(t()>total())set(cur.start);go(true)};
 el('play').onclick=()=>run?go(false):start();
@@ -775,6 +791,41 @@ el('play').onclick=()=>run?go(false):start();
 const big=on=>{stage.classList.toggle('big',on);el('ctl').hidden=on;el('exit').hidden=!on;tapAt=-1e9;clearTimeout(lone);center()};
 // 크게 보기는 누르는 순간 바로 시작한다. 재생 중이면 시간은 그대로 두고 화면만 키운다
 el('full').onclick=()=>{if(!run)start();big(true)};
+// 영상과 함께 보기: 가사 시각이 응원법 영상 기준이라, 영상 시간을 그대로 따라간다
+let api=null;
+const load=()=>api=api||new Promise((ok,no)=>{const s=document.createElement('script');window.onYouTubeIframeAPIReady=ok;s.src='https://www.youtube.com/iframe_api';s.onerror=no;document.head.appendChild(s);setTimeout(no,12000)});
+// 재생 중에 닫으면 가사는 그 시각부터 혼자 계속 흐른다. 멈춰 있었으면 멈춘 채로 둔다
+const shut=()=>{if(!tube)return;clearInterval(tube.timer);try{tube.p&&tube.p.destroy()}catch(e){}tube=null;tell('');el('vid').innerHTML='';document.documentElement.classList.remove('video');el('yt').textContent='영상과 함께';el('yt').hidden=run;label();lay();setTimeout(lay,60)};
+// 유튜브는 광고 중인지 알려 주지 않는다. 재생 중인데 시간이 안 흐르면 광고나 로딩으로, 시작조차 안 하면 직접 눌러야 하는 것으로 본다
+const tell=w=>{if(el('wait').textContent!==w)el('wait').textContent=w};
+const why=(me,s,v,now)=>{const k=s===2||s===0||v>total()+3?'':s===1||s===3?now-me.at<.8?'':'ad':'tap';
+  if(k!==me.why){me.why=k;me.since=now}
+  tell(k&&now-me.since>(k==='tap'?2:.8)?k==='tap'?'영상을 눌러 주세요. 광고 중이면 끝난 뒤 이어져요':'광고가 끝나거나 영상을 불러오면 이어져요':'')};
+// 영상을 불러올 수 없는 곳에서는 유튜브로 가는 링크로 바꾼다
+const plain=()=>{shut();api='no';el('yt').textContent='유튜브에서 보기'};
+function film(){
+  if(tube){clearInterval(tube.timer);try{tube.p&&tube.p.destroy()}catch(e){}}
+  const me=tube={id:cur.yt,p:null,ready:false,got:[],want:null},from0=t();
+  document.documentElement.classList.add('video');el('yt').textContent='영상 닫기';el('yt').hidden=false;el('vid').innerHTML='<div></div>';tell('영상을 불러오는 중이에요');scrollTo(0,0);lay();
+  load().then(()=>{if(tube!==me)return;
+    me.p=new YT.Player(el('vid').firstChild,{width:200,height:200,videoId:me.id,playerVars:{playsinline:1,rel:0,start:Math.floor(from0),origin:location.origin},events:{
+      onReady:()=>{if(tube!==me)return;me.ready=true;me.p.seekTo(me.want==null?from0:me.want,true);me.p.playVideo();me.timer=setInterval(()=>follow(me),100)},
+      onError:()=>{if(tube===me)plain()}}})},()=>{if(tube===me)plain()})}
+// 유튜브가 알려 주는 시간은 조금씩 늦게 온다. 지난 2초 사이에 가장 덜 늦은 값을 기준으로 삼는다
+function follow(me){
+  if(tube!==me)return;const v=me.p.getCurrentTime(),now=performance.now()/1000;
+  if(typeof v!=='number')return;
+  // 광고가 나오거나 영상이 끊겨 시간이 흐르지 않으면 가사도 멈춰서 기다린다
+  if(v!==me.was){me.was=v;me.at=now}
+  const s=me.p.getPlayerState();why(me,s,v,now);
+  const on=s===1&&now-me.at<.8&&v<=total()+3;
+  if(!on){me.got=[];if(run)go(false);if(v>0&&Math.abs(v-t())>.3)set(v);return}
+  const d=v-now;if(me.got.length&&Math.abs(d-Math.max(...me.got.map(g=>g[1])))>.6)me.got=[];
+  me.got.push([now,d]);me.got=me.got.filter(g=>now-g[0]<2);
+  const x=now+Math.max(...me.got.map(g=>g[1]));
+  if(!run){set(x);go(true)}else if(Math.abs(x-t())>.05)set(x)}
+const seek=v=>{const me=tube;set(v);if(me.ready){me.got=[];me.p.seekTo(v,true);me.p.playVideo()}else me.want=v};
+el('yt').onclick=e=>{e.stopPropagation();if(api==='no')return;e.preventDefault();if(tube)shut();else{if(run)go(false);big(false);film()}};
 el('exit').onclick=e=>{e.stopPropagation();big(false)};
 addEventListener('keydown',e=>{if(e.key==='Escape')big(false)});
 const route=()=>{const s=songs.find(s=>'#'+s.id===location.hash)||songs[0];if(s!==cur)pick(s)};
